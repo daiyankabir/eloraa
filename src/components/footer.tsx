@@ -1,0 +1,98 @@
+import Link from 'next/link'
+import { getBrandSettings, getContactSettings } from '@/lib/settings'
+import { Facebook, Instagram, Twitter, Youtube, Mail, Phone, MessageSquare } from 'lucide-react'
+
+export async function Footer() {
+  const [brand, contact] = await Promise.all([
+    getBrandSettings(),
+    getContactSettings(),
+  ])
+
+  const currentYear = new Date().getFullYear()
+
+  return (
+    <footer className="bg-muted/30 border-t">
+      <div className="container mx-auto px-4 py-12 lg:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+          {/* Brand */}
+          <div className="lg:col-span-1">
+            <Link href="/" className="flex items-center gap-2 mb-4" aria-label="Eloraa Home">
+              <span className="font-display text-xl font-semibold text-foreground">Eloraa</span>
+            </Link>
+            <p className="text-sm text-muted-foreground mb-6 max-w-xs">
+              {brand.tagline}
+            </p>
+            <div className="flex gap-4">
+              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Facebook">
+                <Facebook className="w-5 h-5" />
+              </a>
+              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Instagram">
+                <Instagram className="w-5 h-5" />
+              </a>
+              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Twitter">
+                <Twitter className="w-5 h-5" />
+              </a>
+              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="YouTube">
+                <Youtube className="w-5 h-5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <nav aria-label="Quick links">
+            <h3 className="font-semibold mb-4">Quick Links</h3>
+            <ul className="space-y-2">
+              <li><Link href="/shop" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Shop</Link></li>
+              <li><Link href="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">About Eloraa</Link></li>
+              <li><Link href="/how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">How Pre-Order Works</Link></li>
+              <li><Link href="/shipping" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Shipping & Delivery</Link></li>
+              <li><Link href="/refund-policy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Refund Policy</Link></li>
+              <li><Link href="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link></li>
+            </ul>
+          </nav>
+
+          {/* Customer Service */}
+          <nav aria-label="Customer service">
+            <h3 className="font-semibold mb-4">Customer Service</h3>
+            <ul className="space-y-2">
+              <li><Link href="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"><MessageSquare className="w-4 h-4" /> Contact Us</Link></li>
+              <li><Link href="/track" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Track Order</Link></li>
+              <li><Link href="/faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors">FAQ</Link></li>
+              <li><Link href="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms & Conditions</Link></li>
+            </ul>
+          </nav>
+
+          {/* Contact */}
+          <div>
+            <h3 className="font-semibold mb-4">Contact Us</h3>
+            <ul className="space-y-3 text-sm text-muted-foreground">
+              <li className="flex items-center gap-2">
+                <Phone className="w-4 h-4 flex-shrink-0" />
+                <a href={`tel:${contact.phone}`} className="hover:text-foreground transition-colors">{contact.phone}</a>
+              </li>
+              <li className="flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 flex-shrink-0" />
+                <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">WhatsApp</a>
+              </li>
+              <li className="flex items-center gap-2">
+                <Mail className="w-4 h-4 flex-shrink-0" />
+                <a href="mailto:hello@eloraa.com" className="hover:text-foreground transition-colors">hello@eloraa.com</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-12 pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-sm text-muted-foreground text-center md:text-left">
+            © {currentYear} {brand.name}. All rights reserved.
+          </p>
+          <div className="flex items-center gap-6 text-sm text-muted-foreground">
+            <span>Secure payments with bKash & Nagad</span>
+            <span>🇧🇩 Made for Bangladesh</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}

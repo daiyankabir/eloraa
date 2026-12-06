@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider     = "postgresql"
+  url          = env("DATABASE_URL")
+  directUrl    = env("DIRECT_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  REFUNDED
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  PURCHASED_IN_GERMANY
+  SHIPPED_BY_AIR
+  CUSTOMS
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethodStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+  FAILED
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  REPLIED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  phone         String?
+  passwordHash  String
+  role          Role      @default(CUSTOMER)
+  createdAt     DateTime  @default(now())
+  orders        Order[]
+  messageReplies MessageReply[] @relation("AdminReplies")
+  @@index([email])
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  products  Product[]
+  @@index([slug])
+}
+
+model Product {
+  id                String         @id @default(cuid())
+  name              String
+  slug              String         @unique
+  description       String?
+  brand             String?
+  categoryId        String
+  category          Category       @relation(fields: [categoryId], references: [id])
+  priceBDT          Int
+  compareAtPriceBDT Int?
+  weightGrams       Int?
+  expiryNote        String?
+  status            ProductStatus  @default(DRAFT)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  images            ProductImage[]
+  batchProducts     BatchProduct[]
+  orderItems        OrderItem[]
+  @@index([slug])
+  @@index([categoryId])
+  @@index([status])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int      @default(0)
+  @@index([productId])
+}
+
+model PreorderBatch {
+  id                   String       @id @default(cuid())
+  name                 String
+  openDate             DateTime
+  closeDate            DateTime
+  estimatedDeliveryText String
+  isActive             Boolean      @default(false)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  batchProducts        BatchProduct[]
+  orders               Order[]
+  @@index([isActive])
+}
+
+model BatchProduct {
+  batchId      String
+  batch        PreorderBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  maxQuantity  Int?
+  @@id([batchId, productId])
+}
+
+model Order {
+  id                   String        @id @default(cuid())
+  orderNumber          String        @unique
+  userId               String?
+  user                 User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestName            String?
+  guestPhone           String?
+  guestEmail           String?
+  shippingAddress      String
+  district             String
+  notes                String?
+  batchId              String
+  batch                PreorderBatch @relation(fields: [batchId], references: [id])
+  subtotalBDT          Int
+  deliveryFeeBDT       Int
+  totalBDT             Int
+  paymentOption        String
+  amountDueNowBDT      Int
+  amountDueLaterBDT    Int
+  paymentStatus        PaymentStatus @default(UNPAID)
+  orderStatus          OrderStatus   @default(PLACED)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  items                OrderItem[]
+  payments             Payment[]
+  statusHistory        OrderStatusHistory[]
+  @@index([orderNumber])
+  @@index([guestPhone])
+  @@index([orderStatus])
+  @@index([createdAt])
+  @@index([userId])
+  @@index([batchId])
+}
+
+model OrderItem {
+  id            String  @id @default(cuid())
+  orderId       String
+  order         Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id])
+  nameSnapshot  String
+  priceSnapshotBDT Int
+  quantity      Int
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id                    String               @id @default(cuid())
+  orderId               String
+  order                 Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method                String
+  amountBDT             Int
+  senderNumber          String?
+  gatewayTransactionId  String?              @unique
+  status                PaymentMethodStatus  @default(PENDING_VERIFICATION)
+  adminNote             String?
+  createdAt             DateTime             @default(now())
+  @@index([orderId])
+  @@index([gatewayTransactionId])
+  @@index([status])
+}
+
+model OrderStatusHistory {
+  id        String     @id @default(cuid())
+  orderId   String
+  order     Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  note      String?
+  changedAt DateTime   @default(now())
+  @@index([orderId])
+}
+
+model Message {
+  id          String        @id @default(cuid())
+  name        String
+  email       String
+  phone       String?
+  subject     String
+  body        String
+  orderNumber String?
+  status      MessageStatus @default(NEW)
+  createdAt   DateTime      @default(now())
+  replies     MessageReply[]
+  @@index([orderNumber])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model MessageReply {
+  id        String   @id @default(cuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  adminId   String
+  admin     User     @relation("AdminReplies", fields: [adminId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+  @@index([messageId])
+}
+
+model Setting {
+  key   String @id @unique
+  value Json
+}

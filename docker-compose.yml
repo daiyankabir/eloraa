@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eloraa-postgres
+    environment:
+      POSTGRES_USER: eloraa
+      POSTGRES_PASSWORD: eloraa_dev_password
+      POSTGRES_DB: eloraa
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eloraa -d eloraa"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: eloraa-app
+    environment:
+      - DATABASE_URL=postgresql://eloraa:eloraa_dev_password@postgres:5432/eloraa?schema=public
+      - DIRECT_URL=postgresql://eloraa:eloraa_dev_password@postgres:5432/eloraa?schema=public
+      - NODE_ENV=development
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "npx prisma migrate deploy && npm run dev"
+
+volumes:
+  postgres_data:
