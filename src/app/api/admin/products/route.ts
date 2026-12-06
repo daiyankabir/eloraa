@@ -13,7 +13,7 @@ const productSchema = z.object({
   compareAtPriceBDT: z.number().int().min(0).optional().nullable(),
   weightGrams: z.number().int().min(0).optional().nullable(),
   expiryNote: z.string().optional().nullable(),
-  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'UNAVAILABLE', 'ARCHIVED']),
   images: z.array(z.object({
     url: z.string().url(),
     sortOrder: z.number().int().min(0),

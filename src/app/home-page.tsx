@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma'
-import { getBrandSettings, getPaymentSettings } from '@/lib/settings'
-import { formatBDT } from '@/lib/utils'
+import { getBrandSettings } from '@/lib/settings'
 import Link from 'next/link'
+import Image from 'next/image'
 import { ProductCard } from '@/components/product-card'
 import { CategoryCard } from '@/components/category-card'
 
@@ -47,7 +47,7 @@ async function getFeaturedProducts() {
     return prisma.product.findMany({
       where: {
         id: { in: productIds },
-        status: 'PUBLISHED',
+        status: { in: ['PUBLISHED', 'UNAVAILABLE'] },
       },
       include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
       take: 8,
@@ -67,38 +67,49 @@ async function getCategories() {
 }
 
 export async function HomePage() {
-  const [brand, payment, batch, featuredProducts, categories] = await Promise.all([
+  const [brand, featuredProducts, categories] = await Promise.all([
     getBrandSettings(),
-    getPaymentSettings(),
-    getActiveBatch(),
     getFeaturedProducts(),
     getCategories(),
   ])
 
-  const isBatchOpen = batch && new Date(batch.openDate) <= new Date() && new Date(batch.closeDate) >= new Date()
-
   return (
     <main className="flex-1">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-sage-50 to-background py-20 lg:py-32">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
-            <h1 className="font-display text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-tight text-foreground mb-6 animate-in slide-up">
+      <section
+        data-testid="home-hero"
+        className="group relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-sage-950 md:min-h-[calc(100svh-6rem)]"
+      >
+        <Image
+          src="/images/eloraa-hero.jpg"
+          alt="Eloraa skincare and beauty products arranged around the brand"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-black/15" />
+        <div className="container relative z-10 mx-auto px-4 py-12 sm:py-16">
+          <div
+            data-testid="home-hero-content"
+            className="max-w-xl rounded-2xl border border-white/25 bg-black/25 p-6 text-center text-white shadow-2xl backdrop-blur-sm transition-colors duration-500 hover:bg-black/35 sm:p-10 lg:text-left"
+          >
+            <h1 className="mb-6 font-display text-4xl font-semibold tracking-tight sm:text-5xl xl:text-6xl">
               {brand.name}
             </h1>
-            <p className="text-lg lg:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto animate-in slide-up" style={{ animationDelay: '100ms' }}>
-              {brand.tagline}
+            <p className="mb-8 font-display text-lg tracking-wide text-white/90 sm:text-xl">
+              Skincare • Beauty • Self-care
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center animate-in slide-up" style={{ animationDelay: '200ms' }}>
+            <div className="flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
               <Link
                 href="/shop"
-                className="btn btn-primary btn-xl"
+                className="inline-flex min-h-12 items-center justify-center rounded-md bg-white px-6 py-3 font-medium text-sage-950 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-sage-100 hover:shadow-lg"
               >
                 Shop Now
               </Link>
               <Link
                 href="/about"
-                className="btn btn-outline btn-xl"
+                className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/70 bg-white/10 px-6 py-3 font-medium text-white backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:shadow-lg"
               >
                 How It Works
               </Link>
@@ -106,40 +117,6 @@ export async function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* Active Batch Banner */}
-      {batch && (
-        <section className="bg-sage-100 border-y border-sage-200 py-4">
-          <div className="container mx-auto px-4">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-sage-500 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <h2 className="font-medium text-sage-900">{batch.name}</h2>
-                  <p className="text-sm text-sage-700">{batch.estimatedDeliveryText}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-sm text-sage-700">
-                  Closes: <span className="font-medium">{new Date(batch.closeDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                </span>
-                {isBatchOpen && (
-                  <Link href="/shop" className="btn btn-sm bg-sage-600 text-white hover:bg-sage-700">
-                    Shop This Batch
-                  </Link>
-                )}
-                {!isBatchOpen && (
-                  <span className="text-sm text-sage-600 font-medium">Pre-orders closed</span>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Featured Products */}
       {featuredProducts.length > 0 && (

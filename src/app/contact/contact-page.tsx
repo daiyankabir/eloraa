@@ -175,7 +175,7 @@ export default function ContactPage() {
                         label="Full Name"
                         placeholder="John Doe"
                         {...field}
-                        error={errors.name}
+                        error={form.formState.errors.name?.message || errors.name}
                       />
                     )}
                   />
@@ -189,7 +189,7 @@ export default function ContactPage() {
                         placeholder="john@example.com"
                         type="email"
                         {...field}
-                        error={errors.email}
+                        error={form.formState.errors.email?.message || errors.email}
                       />
                     )}
                   />
@@ -204,11 +204,16 @@ export default function ContactPage() {
                       placeholder="01XXXXXXXXX"
                       type="tel"
                       {...field}
-                      error={errors.phone}
+                      error={form.formState.errors.phone?.message || errors.phone}
                       helperText="Bangladesh format: 01XXXXXXXXX"
                     />
                   )}
                 />
+                {form.formState.errors.subject?.message && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {form.formState.errors.subject.message}
+                  </p>
+                )}
 
                 <Controller
                   name="subject"
@@ -248,7 +253,7 @@ export default function ContactPage() {
                       placeholder="Describe your issue or question..."
                       {...field}
                       rows={5}
-                      error={errors.message}
+                      error={form.formState.errors.message?.message || errors.message}
                     />
                   )}
                 />

@@ -1,12 +1,6 @@
 import { auth } from '@/lib/auth'
 import { NextResponse } from 'next/server'
-import { v2 as cloudinary } from 'cloudinary'
-
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-})
+import { getSignedUploadParams } from '@/lib/cloudinary'
 
 export async function POST() {
   const session = await auth()
@@ -15,22 +9,21 @@ export async function POST() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const timestamp = Math.round(Date.now() / 1000)
-  const paramsToSign = {
-    timestamp,
-    folder: 'eloraa/products',
-    upload_preset: 'eloraa_unsigned',
+  const cloudinaryConfig = [
+    ['CLOUDINARY_CLOUD_NAME', process.env.CLOUDINARY_CLOUD_NAME],
+    ['CLOUDINARY_API_KEY', process.env.CLOUDINARY_API_KEY],
+    ['CLOUDINARY_API_SECRET', process.env.CLOUDINARY_API_SECRET],
+  ]
+  const missing = cloudinaryConfig
+    .filter(([, value]) => !value)
+    .map(([name]) => name)
+
+  if (missing.length > 0) {
+    return NextResponse.json(
+      { error: `Cloudinary upload is not configured. Missing: ${missing.join(', ')}` },
+      { status: 500 }
+    )
   }
 
-  const signature = cloudinary.utils.api_sign_request(
-    paramsToSign,
-    process.env.CLOUDINARY_API_SECRET!
-  )
-
-  return NextResponse.json({
-    ...paramsToSign,
-    signature,
-    apiKey: process.env.CLOUDINARY_API_KEY,
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
-  })
+  return NextResponse.json(await getSignedUploadParams())
 }

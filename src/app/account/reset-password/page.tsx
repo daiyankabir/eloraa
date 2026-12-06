@@ -127,6 +127,7 @@ function ResetPasswordForm() {
                   placeholder="••••••••"
                   {...field}
                   helperText="Minimum 8 characters"
+                  error={form.formState.errors.password?.message}
                 />
               )}
             />
@@ -140,6 +141,7 @@ function ResetPasswordForm() {
                   type="password"
                   placeholder="••••••••"
                   {...field}
+                  error={form.formState.errors.confirmPassword?.message}
                 />
               )}
             />

@@ -191,7 +191,7 @@ async function main() {
       key: 'brand',
       value: {
         name: 'Eloraa',
-        tagline: 'German skin care, delivered to Bangladesh',
+        tagline: 'Skincare • Beauty • Self-care',
         logoUrl: '',
       },
     },

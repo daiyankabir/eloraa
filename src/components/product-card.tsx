@@ -1,10 +1,10 @@
 import { formatBDT } from '@/lib/utils'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Product } from '@prisma/client'
+import type { Product } from '@prisma/client'
 
 interface ProductCardProps {
-  product: Product & {
+  product: Pick<Product, 'name' | 'slug' | 'priceBDT' | 'compareAtPriceBDT' | 'status'> & {
     images: { url: string }[]
   }
 }
@@ -27,6 +27,11 @@ export function ProductCard({ product }: ProductCardProps) {
           {hasComparePrice && (
             <span className="absolute top-3 left-3 bg-sage-600 text-white text-xs font-medium px-2 py-1 rounded">
               Save {Math.round(((product.compareAtPriceBDT! - product.priceBDT) / product.compareAtPriceBDT!) * 100)}%
+            </span>
+          )}
+          {product.status === 'UNAVAILABLE' && (
+            <span className="absolute top-3 right-3 rounded bg-yellow-100 px-2 py-1 text-xs font-medium text-yellow-900">
+              Currently unavailable
             </span>
           )}
         </div>

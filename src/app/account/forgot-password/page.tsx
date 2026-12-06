@@ -101,6 +101,7 @@ export default function ForgotPasswordPage() {
                   type="email"
                   placeholder="john@example.com"
                   {...field}
+                  error={form.formState.errors.email?.message}
                 />
               )}
             />

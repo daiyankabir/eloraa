@@ -1,10 +1,9 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { Upload, X, Loader2, Image as ImageIcon, CheckCircle } from 'lucide-react'
+import { Upload, X, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 
 interface ImageUploadProps {
   images: { id: string; url: string; sortOrder: number }[]
@@ -13,6 +12,24 @@ interface ImageUploadProps {
   onReorder: (oldIndex: number, newIndex: number) => void
   uploading: boolean
   maxImages?: number
+}
+
+interface SignedUploadParams {
+  timestamp: number
+  folder: string
+  signature: string
+  apiKey: string
+  cloudName: string
+}
+
+export function buildCloudinaryUploadFormData(file: File, params: SignedUploadParams) {
+  const formData = new FormData()
+  formData.append('timestamp', String(params.timestamp))
+  formData.append('folder', params.folder)
+  formData.append('signature', params.signature)
+  formData.append('api_key', params.apiKey)
+  formData.append('file', file)
+  return formData
 }
 
 export function ImageUpload({
@@ -25,11 +42,13 @@ export function ImageUpload({
 }: ImageUploadProps) {
   const [previews, setPreviews] = useState<string[]>([])
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({})
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    setUploadError(null)
+
     if (images.length + acceptedFiles.length > maxImages) {
-      alert(`Maximum ${maxImages} images allowed`)
+      setUploadError(`Maximum ${maxImages} images allowed`)
       return
     }
 
@@ -48,16 +67,15 @@ export function ImageUpload({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
         })
-        const params = await paramsRes.json()
+        const params = await paramsRes.json() as SignedUploadParams & { error?: string }
 
         if (!paramsRes.ok) throw new Error(params.error || 'Failed to get upload params')
+        if (!params.apiKey || !params.cloudName) {
+          throw new Error('Cloudinary upload configuration is incomplete')
+        }
 
         // Upload to Cloudinary
-        const formData = new FormData()
-        Object.entries(params).forEach(([key, value]) => {
-          formData.append(key, value as string)
-        })
-        formData.append('file', file)
+        const formData = buildCloudinaryUploadFormData(file, params)
 
         // Track progress
         const xhr = new XMLHttpRequest()
@@ -70,14 +88,34 @@ export function ImageUpload({
 
         const uploadResult = await new Promise<{ url: string; publicId: string }>((resolve, reject) => {
           xhr.addEventListener('load', () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              const result = JSON.parse(xhr.responseText)
-              resolve({ url: result.secure_url, publicId: result.public_id })
-            } else {
-              reject(new Error('Upload failed'))
+            let result: {
+              secure_url?: string
+              public_id?: string
+              error?: { message?: string }
             }
+
+            try {
+              result = JSON.parse(xhr.responseText)
+            } catch {
+              reject(new Error(`Cloudinary returned an invalid response (HTTP ${xhr.status})`))
+              return
+            }
+
+            if (
+              xhr.status >= 200 &&
+              xhr.status < 300 &&
+              result.secure_url &&
+              result.public_id
+            ) {
+              resolve({ url: result.secure_url, publicId: result.public_id })
+              return
+            }
+
+            reject(new Error(
+              result.error?.message || `Cloudinary upload failed (HTTP ${xhr.status})`
+            ))
           })
-          xhr.addEventListener('error', () => reject(new Error('Upload failed')))
+          xhr.addEventListener('error', () => reject(new Error('Network error while uploading to Cloudinary')))
           xhr.open('POST', `https://api.cloudinary.com/v1_1/${params.cloudName}/image/upload`)
           xhr.send(formData)
         })
@@ -87,7 +125,8 @@ export function ImageUpload({
         console.error('Upload failed:', error)
         // Remove preview on failure
         setPreviews((prev) => prev.filter((p) => p !== previewUrl))
-        alert(`Failed to upload ${file.name}`)
+        const message = error instanceof Error ? error.message : 'Unexpected upload error'
+        setUploadError(`Failed to upload ${file.name}: ${message}`)
       }
     }
 
@@ -107,16 +146,18 @@ export function ImageUpload({
     disabled: uploading || images.length >= maxImages,
   })
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) onDrop(Array.from(e.target.files))
-  }
-
   const handleDelete = (id: string) => {
     onDelete(id)
   }
 
   return (
     <div className="space-y-4">
+      {uploadError && (
+        <p role="alert" className="text-sm text-destructive">
+          {uploadError}
+        </p>
+      )}
+
       {/* Dropzone */}
       <div
         {...getRootProps()}
@@ -127,9 +168,8 @@ export function ImageUpload({
         )}
         role="button"
         tabIndex={0}
-        onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
       >
-        <input {...getInputProps()} ref={fileInputRef} />
+        <input {...getInputProps()} />
         <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
         <p className="text-lg font-medium mb-1">
           {isDragActive ? 'Drop images here...' : 'Drag & drop images here, or click to select'}
@@ -213,16 +253,6 @@ export function ImageUpload({
         </div>
       )}
 
-      {/* Hidden file input for click-to-select */}
-      <input
-        type="file"
-        multiple
-        accept="image/jpeg,image/png,image/webp"
-        onChange={handleFileSelect}
-        className="hidden"
-        id="file-upload"
-        disabled={uploading || images.length >= maxImages}
-      />
     </div>
   )
 }

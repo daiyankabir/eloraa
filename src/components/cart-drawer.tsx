@@ -1,12 +1,10 @@
 'use client'
 
 import { useCart } from '@/hooks/use-cart'
-import { formatBDT, calculateDeliveryFee } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
+import { formatBDT } from '@/lib/utils'
 import { X } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getPaymentSettings } from '@/lib/settings'
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getSubtotal, getItemCount } = useCart()
@@ -20,33 +18,43 @@ export function CartDrawer() {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col md:flex-row" role="dialog" aria-label="Shopping Cart">
-      {/* Overlay */}
-      <div
-        className="fixed inset-0 bg-black/50 md:hidden"
+    <div
+      className="fixed inset-0 z-[60]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping Cart"
+    >
+      <button
+        type="button"
+        className="absolute inset-0 bg-black/45 backdrop-blur-sm transition-opacity"
         onClick={closeCart}
-        aria-hidden="true"
+        aria-label="Dismiss shopping cart"
       />
 
       {/* Cart Panel */}
-      <aside className="relative w-full max-w-md bg-card flex flex-col shadow-xl md:ml-auto">
+      <aside className="absolute inset-y-0 right-0 flex h-full w-full max-w-md flex-col border-l border-border bg-background text-foreground shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="font-semibold text-lg">Cart ({getItemCount()})</h2>
+        <div className="flex shrink-0 items-center justify-between border-b border-border bg-background p-4">
+          <h2 id="cart-title" className="text-lg font-semibold">Cart ({getItemCount()})</h2>
           <button onClick={closeCart} className="p-2 hover:bg-muted rounded-lg transition-colors" aria-label="Close cart">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Items */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-background p-4">
           {items.length === 0 ? (
             <div className="text-center py-12">
               <svg className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 11H4" />
               </svg>
               <p className="text-muted-foreground">Your cart is empty</p>
-              <Link href="/shop" className="btn btn-primary mt-4 inline-block">Continue Shopping</Link>
+              <Link
+                href="/shop"
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-sage-800 px-4 py-2 font-medium text-white transition-colors hover:bg-sage-900"
+              >
+                Continue Shopping
+              </Link>
             </div>
           ) : (
             items.map((item) => (
@@ -94,7 +102,7 @@ export function CartDrawer() {
 
         {/* Summary */}
         {items.length > 0 && (
-          <div className="border-t p-4 space-y-3">
+          <div className="shrink-0 space-y-3 border-t border-border bg-background p-4">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Subtotal</span>
               <span>{formatBDT(subtotal)}</span>
@@ -112,7 +120,11 @@ export function CartDrawer() {
               <span>Total</span>
               <span>{formatBDT(total)}</span>
             </div>
-            <Link href="/checkout" className="btn btn-primary btn-xl w-full" onClick={closeCart}>
+            <Link
+              href="/checkout"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-sage-800 px-5 py-3 font-semibold text-white transition-colors hover:bg-sage-900"
+              onClick={closeCart}
+            >
               Proceed to Checkout
             </Link>
             <p className="text-xs text-center text-muted-foreground">

@@ -143,7 +143,7 @@ export async function HowItWorksPage() {
       </section>
 
       {/* FAQ */}
-      <section className="py-16 lg:py-24">
+      <section id="faq" className="py-16 lg:py-24">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center mb-16">
             <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Frequently Asked Questions</h2>

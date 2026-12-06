@@ -4,6 +4,7 @@ import { formatBDT } from '@/lib/utils'
 import { ProductCard } from '@/components/product-card'
 import { Product } from '@prisma/client'
 import { Suspense } from 'react'
+import { ShopFilters } from './shop-filters'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,16 +50,18 @@ async function getProducts(
       },
     })
 
-    if (!batch) return { products: [], total: 0, totalPages: 0 }
-
-    const batchProductIds = (await prisma.batchProduct.findMany({
-      where: { batchId: batch.id },
-      select: { productId: true },
-    })).map((bp) => bp.productId)
+    const batchProductIds = batch
+      ? (await prisma.batchProduct.findMany({
+          where: { batchId: batch.id },
+          select: { productId: true },
+        })).map((batchProduct) => batchProduct.productId)
+      : []
 
     const where: any = {
-      id: { in: batchProductIds },
-      status: 'PUBLISHED',
+      OR: [
+        { status: 'UNAVAILABLE' },
+        { id: { in: batchProductIds }, status: 'PUBLISHED' },
+      ],
     }
 
     if (categorySlug) {
@@ -137,75 +140,12 @@ async function ShopContent({ searchParams }: ShopPageProps) {
           <p className="text-muted-foreground">Browse products from the current pre-order batch</p>
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:items-end mb-8">
-          {/* Category Filter */}
-          <div className="flex-1">
-            <label htmlFor="category" className="block text-sm font-medium mb-1.5">Category</label>
-            <select
-              id="category"
-              className="w-full h-10 px-3 border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-              onChange={(e) => {
-                const url = new URL(window.location.href)
-                if (e.target.value) url.searchParams.set('category', e.target.value)
-                else url.searchParams.delete('category')
-                url.searchParams.delete('page')
-                window.location.href = url.toString()
-              }}
-            >
-              <option value="">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.slug} selected={cat.slug === categorySlug}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Search */}
-          <div className="flex-1">
-            <label htmlFor="search" className="block text-sm font-medium mb-1.5">Search</label>
-            <input
-              id="search"
-              type="search"
-              placeholder="Search products..."
-              defaultValue={search}
-              className="w-full h-10 px-3 border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  const url = new URL(window.location.href)
-                  if (e.currentTarget.value) url.searchParams.set('search', e.currentTarget.value)
-                  else url.searchParams.delete('search')
-                  url.searchParams.delete('page')
-                  window.location.href = url.toString()
-                }
-              }}
-            />
-          </div>
-
-          {/* Sort */}
-          <div className="w-full lg:w-48">
-            <label htmlFor="sort" className="block text-sm font-medium mb-1.5">Sort By</label>
-            <select
-              id="sort"
-              defaultValue={sort}
-              className="w-full h-10 px-3 border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-              onChange={(e) => {
-                const url = new URL(window.location.href)
-                if (e.target.value !== 'newest') url.searchParams.set('sort', e.target.value)
-                else url.searchParams.delete('sort')
-                url.searchParams.delete('page')
-                window.location.href = url.toString()
-              }}
-            >
-              <option value="newest">Newest</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="name-asc">Name: A-Z</option>
-              <option value="name-desc">Name: Z-A</option>
-            </select>
-          </div>
-        </div>
+        <ShopFilters
+          categories={categories}
+          categorySlug={categorySlug}
+          search={search}
+          sort={sort}
+        />
 
         {/* Results Count */}
         <div className="mb-6 text-sm text-muted-foreground">

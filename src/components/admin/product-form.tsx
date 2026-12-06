@@ -28,7 +28,7 @@ const productSchema = z.object({
   compareAtPriceBDT: z.number().int().min(0).optional().nullable(),
   weightGrams: z.number().int().min(0).optional().nullable(),
   expiryNote: z.string().optional(),
-  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'UNAVAILABLE', 'ARCHIVED']),
 })
 
 type ProductFormData = z.infer<typeof productSchema>
@@ -344,6 +344,7 @@ export function ProductForm({ initialData, categories, isEditing }: ProductFormP
                 <SelectContent>
                   <SelectItem value="DRAFT">Draft</SelectItem>
                   <SelectItem value="PUBLISHED">Published</SelectItem>
+                  <SelectItem value="UNAVAILABLE">Currently unavailable</SelectItem>
                   <SelectItem value="ARCHIVED">Archived</SelectItem>
                 </SelectContent>
               </Select>

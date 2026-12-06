@@ -1,6 +1,7 @@
 import { getBrandSettings } from '@/lib/settings'
 import { formatBDT } from '@/lib/utils'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Truck, Shield, Star, Globe, CheckCircle, Sparkles } from 'lucide-react'
@@ -11,16 +12,31 @@ export async function AboutPage() {
   return (
     <main className="min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-sage-50 to-background py-20 lg:py-32">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
-            <h1 className="font-display text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-tight text-foreground mb-6">
+      <section
+        data-testid="about-hero"
+        className="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-sage-950 md:min-h-[calc(100svh-6rem)]"
+      >
+        <Image
+          src="/images/eloraa-hero.jpg"
+          alt="Eloraa skincare and beauty products arranged around the brand"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-black/15" />
+        <div className="container relative z-10 mx-auto px-4 py-12 sm:py-16">
+          <div className="max-w-xl rounded-2xl border border-white/25 bg-black/30 p-6 text-center text-white shadow-2xl backdrop-blur-sm sm:p-10 lg:text-left">
+            <h1 className="mb-6 font-display text-4xl font-semibold tracking-tight sm:text-5xl xl:text-6xl">
               About {brand.name}
             </h1>
-            <p className="text-lg lg:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
+            <p className="mx-auto mb-8 max-w-2xl text-lg text-white/85 sm:text-xl lg:mx-0">
               {brand.tagline}
             </p>
-            <Link href="/shop" className="btn btn-primary btn-lg">
+            <Link
+              href="/shop"
+              className="inline-flex min-h-12 items-center justify-center rounded-md bg-white px-6 py-3 font-medium text-sage-950 shadow-sm transition-colors hover:bg-sage-100"
+            >
               Shop Now
             </Link>
           </div>

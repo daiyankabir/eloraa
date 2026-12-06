@@ -15,7 +15,12 @@ export default async function EditBatchPage({ params }: EditPageProps) {
       include: { batchProducts: { select: { productId: true } } },
     }),
     prisma.product.findMany({
-      where: { status: 'PUBLISHED' },
+      where: {
+        OR: [
+          { status: 'PUBLISHED' },
+          { batchProducts: { some: { batchId: id } } },
+        ],
+      },
       select: { id: true, name: true, priceBDT: true },
       orderBy: { name: 'asc' },
     }),

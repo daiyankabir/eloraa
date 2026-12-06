@@ -37,9 +37,11 @@ export type SEOSettings = {
 
 const defaultBrandSettings: BrandSettings = {
   name: 'Eloraa',
-  tagline: 'German skin care, delivered to Bangladesh',
+  tagline: 'Skincare • Beauty • Self-care',
   logoUrl: '',
 }
+
+const previousDefaultTagline = 'German skin care, delivered to Bangladesh'
 
 const defaultContactSettings: ContactSettings = {
   phone: '+880 1XXXXXXXXX',
@@ -96,7 +98,11 @@ export async function getBrandSettings(): Promise<BrandSettings> {
   return safeQuery(
     async () => {
       const setting = await prisma.setting.findUnique({ where: { key: 'brand' } })
-      return (setting?.value as BrandSettings) ?? defaultBrandSettings
+      const brand = (setting?.value as BrandSettings) ?? defaultBrandSettings
+
+      return brand.tagline === previousDefaultTagline
+        ? { ...brand, tagline: defaultBrandSettings.tagline }
+        : brand
     },
     defaultBrandSettings
   )

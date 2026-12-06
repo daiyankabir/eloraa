@@ -97,6 +97,7 @@ export default function RegisterPage() {
                   label="Full Name"
                   placeholder="John Doe"
                   {...field}
+                  error={form.formState.errors.name?.message}
                 />
               )}
             />
@@ -110,6 +111,7 @@ export default function RegisterPage() {
                   placeholder="john@example.com"
                   type="email"
                   {...field}
+                  error={form.formState.errors.email?.message}
                 />
               )}
             />
@@ -124,6 +126,7 @@ export default function RegisterPage() {
                   type="tel"
                   {...field}
                   helperText="Bangladesh format: 01XXXXXXXXX"
+                  error={form.formState.errors.phone?.message}
                 />
               )}
             />
@@ -137,6 +140,7 @@ export default function RegisterPage() {
                   type="password"
                   placeholder="••••••••"
                   {...field}
+                  error={form.formState.errors.password?.message}
                 />
               )}
             />
@@ -150,6 +154,7 @@ export default function RegisterPage() {
                   type="password"
                   placeholder="••••••••"
                   {...field}
+                  error={form.formState.errors.confirmPassword?.message}
                 />
               )}
             />

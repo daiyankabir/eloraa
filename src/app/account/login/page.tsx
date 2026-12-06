@@ -87,6 +87,7 @@ function LoginForm() {
                   type="email"
                   placeholder="john@example.com"
                   {...field}
+                  error={form.formState.errors.email?.message}
                 />
               )}
             />
@@ -100,6 +101,7 @@ function LoginForm() {
                   type="password"
                   placeholder="••••••••"
                   {...field}
+                  error={form.formState.errors.password?.message}
                 />
               )}
             />

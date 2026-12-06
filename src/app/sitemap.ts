@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Dynamic product pages
   const products = await prisma.product.findMany({
-    where: { status: 'PUBLISHED' },
+    where: { status: { in: ['PUBLISHED', 'UNAVAILABLE'] } },
     select: { slug: true, updatedAt: true },
   })
 

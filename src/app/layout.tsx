@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
+import { Footer } from '@/components/footer'
+import { StorefrontChrome } from '@/components/storefront-chrome'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -18,7 +20,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: {
-    default: 'Eloraa | German Skin Care, Delivered to Bangladesh',
+    default: 'Eloraa | Skincare • Beauty • Self-care',
     template: '%s | Eloraa',
   },
   description: 'German skin care products delivered to Bangladesh via pre-order. Authentic Balea and more.',
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://eloraa.com',
     siteName: 'Eloraa',
-    title: 'Eloraa | German Skin Care, Delivered to Bangladesh',
+    title: 'Eloraa | Skincare • Beauty • Self-care',
     description: 'German skin care products delivered to Bangladesh via pre-order.',
     images: [
       {
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Eloraa | German Skin Care',
+    title: 'Eloraa | Skincare • Beauty • Self-care',
     description: 'German skin care products delivered to Bangladesh via pre-order.',
     images: ['/og-image.jpg'],
   },
@@ -70,13 +72,15 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
       </head>
       <body className="font-sans min-h-screen flex flex-col">
-        <Providers>{children}</Providers>
+        <Providers>
+          <StorefrontChrome footer={<Footer />}>{children}</StorefrontChrome>
+        </Providers>
       </body>
     </html>
   )

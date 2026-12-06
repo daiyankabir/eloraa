@@ -18,6 +18,7 @@ import {
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { getBrandSettings } from '@/lib/settings'
+import { AdminSidebarController } from './sidebar-controller'
 
 const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -49,9 +50,12 @@ export default async function AdminLayout({
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Sidebar Toggle (Mobile) */}
             <button
+              type="button"
               id="sidebar-toggle"
               className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
               aria-label="Open sidebar"
+              aria-controls="sidebar"
+              aria-expanded="false"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -82,13 +86,18 @@ export default async function AdminLayout({
       </header>
 
       {/* Mobile Sidebar Overlay */}
-      <div id="sidebar-overlay" className="fixed inset-0 z-40 bg-black/50 hidden md:hidden" aria-hidden="true"></div>
+      <button
+        id="sidebar-overlay"
+        type="button"
+        className="fixed inset-0 z-40 hidden border-0 bg-black/50 p-0 md:hidden"
+        aria-label="Close sidebar"
+      />
 
       <div className="flex">
         {/* Sidebar */}
         <aside
           id="sidebar"
-          className="fixed inset-y-0 left-0 z-50 w-64 bg-card border-r transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0"
+          className="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full transform border-r bg-card transition-transform duration-300 ease-in-out md:relative md:translate-x-0"
           aria-label="Admin navigation"
         >
           <nav className="flex h-full flex-col p-4" role="navigation" aria-label="Main navigation">
@@ -122,43 +131,7 @@ export default async function AdminLayout({
         </main>
       </div>
 
-      {/* Mobile Sidebar Script */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            (function() {
-              const sidebar = document.getElementById('sidebar');
-              const overlay = document.getElementById('sidebar-overlay');
-              const toggle = document.getElementById('sidebar-toggle');
-              
-              function openSidebar() {
-                sidebar.classList.remove('-translate-x-full');
-                overlay.classList.remove('hidden');
-                document.body.style.overflow = 'hidden';
-              }
-              
-              function closeSidebar() {
-                sidebar.classList.add('-translate-x-full');
-                overlay.classList.add('hidden');
-                document.body.style.overflow = '';
-              }
-              
-              toggle?.addEventListener('click', openSidebar);
-              overlay?.addEventListener('click', closeSidebar);
-              
-              // Close on link click
-              sidebar?.querySelectorAll('a').forEach(link => {
-                link.addEventListener('click', closeSidebar);
-              });
-              
-              // Close on escape
-              document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') closeSidebar();
-              });
-            })();
-          `,
-        }}
-      />
+      <AdminSidebarController />
     </div>
   )
 }

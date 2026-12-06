@@ -67,7 +67,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 <Input
                   name="tagline"
                   label="Tagline"
-                  placeholder="German skin care, delivered to Bangladesh"
+                  placeholder="Skincare • Beauty • Self-care"
                   defaultValue={brand.tagline}
                 />
                 <Input

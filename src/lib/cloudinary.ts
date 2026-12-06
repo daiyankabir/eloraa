@@ -16,22 +16,26 @@ export interface UploadResult {
 
 export async function getSignedUploadParams(folder = 'eloraa/products') {
   const timestamp = Math.round(Date.now() / 1000)
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME
+  const apiKey = process.env.CLOUDINARY_API_KEY
+  const apiSecret = process.env.CLOUDINARY_API_SECRET
+
+  if (!cloudName || !apiKey || !apiSecret) {
+    throw new Error('Cloudinary upload is not configured')
+  }
+
   const paramsToSign = {
     timestamp,
     folder,
-    upload_preset: 'eloraa_unsigned', // Optional: create an unsigned preset for client-side uploads
   }
 
-  const signature = cloudinary.utils.api_sign_request(
-    paramsToSign,
-    process.env.CLOUDINARY_API_SECRET!
-  )
+  const signature = cloudinary.utils.api_sign_request(paramsToSign, apiSecret)
 
   return {
     ...paramsToSign,
     signature,
-    apiKey: process.env.CLOUDINARY_API_KEY,
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey,
+    cloudName,
   }
 }
 

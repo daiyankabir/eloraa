@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { getBrandSettings, getContactSettings } from '@/lib/settings'
 import { UsersRound, Camera, MessageCircle, CirclePlay, Mail, Phone, MessageSquare } from 'lucide-react'
 
@@ -17,7 +18,13 @@ export async function Footer() {
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4" aria-label="Eloraa Home">
-              <span className="font-display text-xl font-semibold text-foreground">Eloraa</span>
+              <Image
+                src="/images/eloraa-logo.png"
+                alt="Eloraa logo"
+                width={415}
+                height={150}
+                className="h-10 w-auto"
+              />
             </Link>
             <p className="text-sm text-muted-foreground mb-6 max-w-xs">
               {brand.tagline}
@@ -57,8 +64,7 @@ export async function Footer() {
             <ul className="space-y-2">
               <li><Link href="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"><MessageSquare className="w-4 h-4" /> Contact Us</Link></li>
               <li><Link href="/track" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Track Order</Link></li>
-              <li><Link href="/faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors">FAQ</Link></li>
-              <li><Link href="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms & Conditions</Link></li>
+              <li><Link href="/how-it-works#faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors">FAQ</Link></li>
             </ul>
           </nav>
 

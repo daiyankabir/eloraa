@@ -1,13 +1,13 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { useCart } from '@/hooks/use-cart'
 import { formatBDT } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { CartDrawer } from '@/components/cart-drawer'
 import { ShoppingCart, Menu, X, Search } from 'lucide-react'
 import { useState } from 'react'
-import { getBrandSettings } from '@/lib/settings'
 
 export function Header() {
   const { items, getItemCount, getSubtotal, toggleCart, openCart } = useCart()
@@ -17,6 +17,7 @@ export function Header() {
   const subtotal = getSubtotal()
 
   return (
+    <>
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       {/* Top Bar - Announcement */}
       <div className="bg-sage-900 text-white py-2 text-center text-sm hidden sm:block">
@@ -38,8 +39,14 @@ export function Header() {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 flex-shrink-0" aria-label="Eloraa Home">
-            <span className="font-display text-xl font-semibold text-foreground">Eloraa</span>
-            <span className="hidden sm:inline text-xs text-muted-foreground uppercase tracking-wider">German Skin Care</span>
+            <Image
+              src="/images/eloraa-logo.png"
+              alt="Eloraa logo"
+              width={415}
+              height={150}
+              priority
+              className="h-10 w-auto sm:h-11"
+            />
           </Link>
 
           {/* Search */}
@@ -66,7 +73,7 @@ export function Header() {
           <div className="flex items-center gap-2">
             {/* Account Link */}
             <Link
-              href="/account"
+              href="/account/orders"
               className="hidden sm:flex items-center gap-1 px-3 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
             >
               Account
@@ -119,15 +126,15 @@ export function Header() {
             <Link href="/contact" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
               Contact
             </Link>
-            <Link href="/account" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/account/orders" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
               My Account
             </Link>
           </nav>
         )}
       </div>
 
-      {/* Cart Drawer */}
-      <CartDrawer />
     </header>
+    <CartDrawer />
+    </>
   )
 }
