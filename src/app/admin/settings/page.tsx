@@ -36,11 +36,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         </div>
       </div>
 
-      <Tabs defaultValue={activeTab} onValueChange={(value) => {
-        const url = new URL(window.location.href)
-        url.searchParams.set('tab', value)
-        window.location.href = url.toString()
-      }}>
+      <Tabs defaultValue={activeTab}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="brand"><Globe className="w-4 h-4 mr-2" /> Brand</TabsTrigger>
           <TabsTrigger value="contact"><Phone className="w-4 h-4 mr-2" /> Contact</TabsTrigger>

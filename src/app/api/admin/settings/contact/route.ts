@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth'
 import prisma from '@/lib/prisma'
+import { revalidatePath } from 'next/cache'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
@@ -16,7 +17,20 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json()
+    const contentType = request.headers.get('content-type') ?? ''
+    const isBrowserForm = contentType.includes('application/x-www-form-urlencoded')
+    let body: unknown
+
+    if (isBrowserForm) {
+      const formData = await request.formData()
+      body = {
+        phone: formData.get('phone')?.toString(),
+        whatsapp: formData.get('whatsapp')?.toString(),
+      }
+    } else {
+      body = await request.json()
+    }
+
     const validated = contactSchema.parse(body)
 
     await prisma.setting.upsert({
@@ -24,6 +38,11 @@ export async function POST(request: Request) {
       update: { value: validated },
       create: { key: 'contact', value: validated },
     })
+    revalidatePath('/', 'layout')
+
+    if (isBrowserForm) {
+      return NextResponse.redirect(new URL('/admin/settings?tab=contact', request.url), 303)
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {
