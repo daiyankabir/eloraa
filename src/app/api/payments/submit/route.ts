@@ -8,7 +8,7 @@ const submitSchema = z.object({
     (phone) => /^01\d{9}$/.test(phone.replace(/\D/g, '')),
     'Invalid Bangladesh phone format'
   ),
-  transactionId: z.string().min(1, 'Transaction ID is required'),
+  transactionId: z.string().trim().min(1, 'Transaction ID is required').max(50),
   isBalancePayment: z.boolean().optional(),
 })
 
@@ -38,21 +38,12 @@ export async function POST(request: Request) {
       )
     }
 
-    // Check for duplicate TrxID
-    const existingPayment = await prisma.payment.findUnique({
-      where: { gatewayTransactionId: validated.transactionId },
-    })
-
-    if (existingPayment) {
-      return NextResponse.json(
-        { error: 'This Transaction ID has already been used' },
-        { status: 400 }
-      )
-    }
-
     // Determine amount based on payment type
     const isBalancePayment = validated.isBalancePayment === true
     const amount = isBalancePayment ? order.amountDueLaterBDT : order.amountDueNowBDT
+    if (isBalancePayment && order.paymentStatus !== 'PARTIALLY_PAID') {
+      return NextResponse.json({ error: 'The balance is not yet available for payment' }, { status: 400 })
+    }
 
     if (amount <= 0) {
       return NextResponse.json(
@@ -62,16 +53,35 @@ export async function POST(request: Request) {
     }
 
     // Create payment record with PENDING_VERIFICATION status
-    const payment = await prisma.payment.create({
-      data: {
+    const existingPending = await prisma.payment.findFirst({
+      where: {
         orderId: order.id,
-        method: isBalancePayment ? 'Manual bKash/Nagad (Balance)' : 'Manual bKash/Nagad',
-        amountBDT: amount,
-        senderNumber: validated.senderNumber,
-        gatewayTransactionId: validated.transactionId,
         status: 'PENDING_VERIFICATION',
+        ...(isBalancePayment ? { method: 'Manual bKash/Nagad (Balance)' } : { method: 'Manual bKash/Nagad' }),
       },
     })
+    if (existingPending) {
+      return NextResponse.json({ error: 'A matching payment is already awaiting verification' }, { status: 400 })
+    }
+
+    let payment
+    try {
+      payment = await prisma.payment.create({
+        data: {
+          orderId: order.id,
+          method: isBalancePayment ? 'Manual bKash/Nagad (Balance)' : 'Manual bKash/Nagad',
+          amountBDT: amount,
+          senderNumber: validated.senderNumber,
+          gatewayTransactionId: validated.transactionId,
+          status: 'PENDING_VERIFICATION',
+        },
+      })
+    } catch (error: unknown) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+        return NextResponse.json({ error: 'This Transaction ID has already been used' }, { status: 400 })
+      }
+      throw error
+    }
 
     return NextResponse.json({
       success: true,

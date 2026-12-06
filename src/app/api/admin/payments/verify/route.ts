@@ -37,41 +37,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Payment is not pending verification' }, { status: 400 })
     }
 
-    // Verify payment
-    await prisma.$transaction([
-      prisma.payment.update({
-        where: { id: validated.paymentId },
+    await prisma.$transaction(async (tx) => {
+      const changed = await tx.payment.updateMany({
+        where: { id: validated.paymentId, status: 'PENDING_VERIFICATION' },
         data: { status: 'VERIFIED' },
-      }),
-      // Recalculate order payment status
-      prisma.order.update({
+      })
+      if (changed.count !== 1) {
+        throw new Error('Payment is no longer pending verification')
+      }
+
+      const verifiedPayments = await tx.payment.findMany({
+        where: { orderId: validated.orderId, status: 'VERIFIED' },
+      })
+      const totalPaid = verifiedPayments.reduce((sum, p) => sum + p.amountBDT, 0)
+
+      let paymentStatus: PaymentStatus = 'UNPAID'
+      if (totalPaid >= payment.order.totalBDT) paymentStatus = 'PAID'
+      else if (totalPaid > 0) paymentStatus = 'PARTIALLY_PAID'
+
+      await tx.order.update({
         where: { id: validated.orderId },
-        data: {
-          paymentStatus: 'PARTIALLY_PAID', // Will be recalculated below
-        },
-      }),
-    ])
-
-    // Recalculate total paid
-    const verifiedPayments = await prisma.payment.findMany({
-      where: { orderId: validated.orderId, status: 'VERIFIED' },
-    })
-    const totalPaid = verifiedPayments.reduce((sum, p) => sum + p.amountBDT, 0)
-
-    const order = await prisma.order.findUnique({
-      where: { id: validated.orderId },
-    })
-
-    let paymentStatus: PaymentStatus = 'UNPAID'
-    if (totalPaid >= (order?.totalBDT || 0)) {
-      paymentStatus = 'PAID'
-    } else if (totalPaid > 0) {
-      paymentStatus = 'PARTIALLY_PAID'
-    }
-
-    await prisma.order.update({
-      where: { id: validated.orderId },
-      data: { paymentStatus },
+        data: { paymentStatus },
+      })
     })
 
     return NextResponse.json({ success: true })

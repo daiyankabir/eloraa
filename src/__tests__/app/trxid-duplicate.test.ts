@@ -55,7 +55,7 @@ describe('Duplicate TrxID Rejection', () => {
       status: 'VERIFIED',
     }
 
-    mockPrisma.payment.findUnique.mockResolvedValue(mockPayment)
+    ;(mockPrisma.payment.findUnique as jest.Mock).mockResolvedValue(mockPayment)
 
     await expect(
       submitPayment(mockPrisma, 'EL-000123', '01712345678', 'TXN123456')
@@ -67,8 +67,8 @@ describe('Duplicate TrxID Rejection', () => {
   })
 
   it('allows new unique transaction IDs', async () => {
-    mockPrisma.payment.findUnique.mockResolvedValue(null)
-    mockPrisma.payment.create.mockResolvedValue({
+    ;(mockPrisma.payment.findUnique as jest.Mock).mockResolvedValue(null)
+    ;(mockPrisma.payment.create as jest.Mock).mockResolvedValue({
       id: 'payment-new',
       gatewayTransactionId: 'TXN789012',
       status: 'PENDING_VERIFICATION',
@@ -90,7 +90,7 @@ describe('Duplicate TrxID Rejection', () => {
       status: 'VERIFIED',
     }
 
-    mockPrisma.payment.findUnique.mockResolvedValue(existingPayment)
+    ;(mockPrisma.payment.findUnique as jest.Mock).mockResolvedValue(existingPayment)
 
     await expect(
       submitPayment(mockPrisma, 'EL-000125', '01712345678', 'TXN999999')

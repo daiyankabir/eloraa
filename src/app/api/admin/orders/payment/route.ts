@@ -6,7 +6,7 @@ import { z } from 'zod'
 const paymentSchema = z.object({
   orderId: z.string().min(1),
   method: z.string().min(1),
-  amountBDT: z.number().int().min(1),
+  amountBDT: z.number().int().min(1).max(100000000),
   senderNumber: z.string().optional(),
   gatewayTransactionId: z.string().optional(),
   adminNote: z.string().optional(),
@@ -42,6 +42,12 @@ export async function POST(request: Request) {
 
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 })
+    }
+    if (validated.amountBDT > order.totalBDT) {
+      return NextResponse.json(
+        { error: 'Payment amount cannot exceed the order total' },
+        { status: 400 }
+      )
     }
 
     // Create payment as VERIFIED (admin recorded)

@@ -7,18 +7,18 @@ import { getActiveBatch } from '@/lib/utils'
 
 const orderItemSchema = z.object({
   productId: z.string().min(1),
-  quantity: z.number().int().min(1),
+  quantity: z.number().int().min(1).max(100),
 })
 
 const orderSchema = z.object({
-  name: z.string().min(2),
-  phone: z.string().min(11),
-  email: z.string().email().optional().nullable(),
-  address: z.string().min(10),
-  district: z.string().min(2),
-  notes: z.string().optional().nullable(),
+  name: z.string().trim().min(2).max(100),
+  phone: z.string().trim().min(11).max(20),
+  email: z.string().email().max(254).optional().nullable(),
+  address: z.string().trim().min(10).max(500),
+  district: z.string().trim().min(2).max(100),
+  notes: z.string().trim().max(1000).optional().nullable(),
   paymentOption: z.string().min(1),
-  items: z.array(orderItemSchema).min(1),
+  items: z.array(orderItemSchema).min(1).max(50),
 })
 
 export async function POST(request: Request) {
@@ -56,7 +56,11 @@ export async function POST(request: Request) {
     }
 
     // Verify products and calculate totals
-    const productIds = validated.items.map(item => item.productId)
+    const quantitiesByProduct = new Map<string, number>()
+    for (const item of validated.items) {
+      quantitiesByProduct.set(item.productId, (quantitiesByProduct.get(item.productId) ?? 0) + item.quantity)
+    }
+    const productIds = Array.from(quantitiesByProduct.keys())
     const products = await prisma.product.findMany({
       where: {
         id: { in: productIds },
@@ -73,10 +77,10 @@ export async function POST(request: Request) {
     }
 
     // Check product quantities against batch limits
-    for (const item of validated.items) {
-      const product = products.find(p => p.id === item.productId)
+    for (const [productId, quantity] of quantitiesByProduct) {
+      const product = products.find(p => p.id === productId)
       const batchProduct = product?.batchProducts[0]
-      if (batchProduct?.maxQuantity && item.quantity > batchProduct.maxQuantity) {
+      if (batchProduct?.maxQuantity && quantity > batchProduct.maxQuantity) {
         return NextResponse.json(
           { error: `Quantity exceeds maximum allowed for ${product?.name}` },
           { status: 400 }
@@ -86,15 +90,15 @@ export async function POST(request: Request) {
 
     // Calculate totals
     let subtotalBDT = 0
-    const orderItems = validated.items.map(item => {
-      const product = products.find(p => p.id === item.productId)!
-      const itemTotal = product.priceBDT * item.quantity
+    const orderItems = Array.from(quantitiesByProduct.entries()).map(([productId, quantity]) => {
+      const product = products.find(p => p.id === productId)!
+      const itemTotal = product.priceBDT * quantity
       subtotalBDT += itemTotal
       return {
-        productId: item.productId,
+        productId,
         nameSnapshot: product.name,
         priceSnapshotBDT: product.priceBDT,
-        quantity: item.quantity,
+        quantity,
       }
     })
 

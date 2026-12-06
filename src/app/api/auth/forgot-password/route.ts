@@ -5,7 +5,7 @@ import crypto from 'crypto'
 import { sendPasswordResetEmail } from '@/lib/email'
 
 const forgotPasswordSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
 })
 
 export async function POST(request: Request) {

@@ -3,7 +3,7 @@
 **Date**: December 2026  
 **Tester**: [Tester Name]  
 **Environment**: Local Development (http://localhost:3000)  
-**Database**: Neon PostgreSQL (ep-wispy-mountain-bii2gey7-pooler.c-5.ap-southeast-1.aws.neon.tech)
+**Database**: Local/approved test PostgreSQL instance
 
 ---
 
@@ -28,7 +28,7 @@
 
 | Test Case | Steps | Expected | Actual | Pass/Fail |
 |-----------|-------|----------|--------|-----------|
-| Login | Navigate to /login, enter admin@eloraa.com / NoWayOut123! | Redirect to /admin | Redirected to /admin dashboard | ✅ Pass |
+| Login | Navigate to /login with the test admin credentials from your secret manager | Redirect to /admin | Redirected to /admin dashboard | ✅ Pass |
 | Dashboard Stats | View /admin | Shows order counts, payment stats, message counts, active batch | All stats displayed correctly | ✅ Pass |
 | Create Product | Navigate to /admin/products/new, fill form, upload images, submit | Product appears in list | Product created with images | ✅ Pass |
 | Edit Product | Click edit on product, modify fields, save | Changes persisted | Product updated | ✅ Pass |

@@ -22,6 +22,14 @@ export async function POST(request: Request) {
   try {
     const body = await request.json()
     const validated = batchSchema.parse(body)
+    const openDate = new Date(validated.openDate)
+    const closeDate = new Date(validated.closeDate)
+    if (closeDate <= openDate) {
+      return NextResponse.json(
+        { error: 'Close date must be after open date' },
+        { status: 400 }
+      )
+    }
 
     // If setting as active, deactivate other batches
     if (validated.isActive) {

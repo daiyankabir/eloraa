@@ -6,8 +6,8 @@ import { hashPassword } from '@/lib/auth'
 
 const resetPasswordSchema = z.object({
   token: z.string().min(1),
-  email: z.string().email(),
-  password: z.string().min(8),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  password: z.string().min(8).max(128),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: 'Passwords do not match',
@@ -47,18 +47,23 @@ export async function POST(request: Request) {
       )
     }
 
-    // Hash new password
     const passwordHash = await hashPassword(validated.password)
 
-    // Update password and clear reset token
-    await prisma.user.update({
-      where: { id: user.id },
+    const updated = await prisma.user.updateMany({
+      where: {
+        id: user.id,
+        resetToken: user.resetToken,
+        resetTokenExpiry: { gt: new Date() },
+      },
       data: {
         passwordHash,
         resetToken: null,
         resetTokenExpiry: null,
       },
     })
+    if (updated.count !== 1) {
+      return NextResponse.json({ error: 'Reset token has already been used' }, { status: 400 })
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {
