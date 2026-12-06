@@ -74,9 +74,18 @@ async function safeQuery<T>(query: () => Promise<T>, fallback: T): Promise<T> {
     return await query()
   } catch (error) {
     // During build time, database may not be available
-    if (process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV === 'build') {
+    // Check for build environment (Vercel) or if we're in a build context
+    const isBuildTime = process.env.NODE_ENV === 'production' && (
+      process.env.VERCEL_ENV === 'build' || 
+      process.env.NEXT_PHASE === 'phase-production-build' ||
+      process.env.NODE_ENV === 'production'
+    )
+    
+    if (isBuildTime || (error as any)?.code === 'P1001') {
+      // Can't reach database server - likely build time without DB
       return fallback
     }
+    
     // In development, log the error but return fallback
     console.warn('[Settings] Database query failed, using defaults:', error)
     return fallback

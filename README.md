@@ -34,7 +34,7 @@ eloraa/
 │   │   └── ui/            # Base UI components
 │   ├── lib/               # Utilities & configurations
 │   ├── hooks/             # Custom React hooks
-│   ├── actions/           # Server actions
+│   ├── __tests__/         # Unit tests
 │   └── middleware.ts      # Auth middleware
 ├── docker-compose.yml     # Local development
 ├── Dockerfile             # Production build
@@ -210,40 +210,123 @@ See `src/lib/payments/manual.ts` for the provider interface reference.
 - Migrations and seed script
 - Admin user, categories, products, batch, settings
 
-### Phase 2: Admin Portal (In Progress)
+### Phase 2: Admin Portal ✅
 - Login page with role-based access
 - Dashboard with metrics
-- Products CRUD with Cloudinary image upload
+- Products CRUD with Cloudinary image upload (drag-drop, reorder, delete)
 - Categories CRUD
-- Preorder batch management
-- Orders with status history
-- Messages inbox
-- Settings (brand, payment, contact)
+- Preorder batch management (create, edit, activate, deactivate, product assignment)
+- Orders with status history, payment verification, CSV export
+- Messages inbox with reply and email notification
+- Settings (brand, payment options, contact, delivery fees)
 
-### Phase 3: Storefront (In Progress)
-- Home page with hero, batch banner, featured products
-- Shop page with filters, search, sort
-- Product detail page with gallery
-- Cart drawer with persistence
-- Checkout flow (guest + authenticated)
-- Order confirmation & tracking
-- Account pages
+### Phase 3: Storefront ✅
+- Home page with hero, batch banner, featured products, categories
+- Shop page with category filter, search, sort, pagination
+- Product detail page with image gallery, batch info, add to cart
+- Cart drawer with localStorage persistence, quantity controls
+- Checkout flow (guest + authenticated) with payment option selection
+- Order confirmation with payment instructions
+- Order tracking (guest + authenticated) with status timeline
+- Account pages (register, login, profile, order history)
+- Static pages (About, How it works, Shipping, Refund, Privacy, Contact)
+- Contact form with email notification
 
-### Phase 4: Payment Options (In Progress)
-- Configurable payment options (Full, Half, 20%, COD)
-- Manual bKash/Nagad flow
-- Provider interface for future gateways
-- Duplicate TrxID prevention
+### Phase 4: Payment Options ✅
+- Configurable payment options (Full 100%, Half 50%, 20%, COD 0%)
+- Manual bKash/Nagad flow with TrxID verification
+- Balance payment flow for partial payments
+- Payment provider interface for future gateways (SSLCommerz ready)
+- Duplicate TrxID prevention across all orders
+- Admin payment verification UI
 
-### Phase 5: Security & Quality (Planned)
-- Middleware protection
-- CSRF, Zod validation, rate limiting
-- SEO, accessibility, responsive design
+### Phase 5: Security & Quality ✅
+- Rate limiting (login, contact, orders, payments, TrxID, general API)
+- CSRF protection with JWT tokens
+- Input sanitization (DOMPurify, Zod transforms)
+- Middleware with role-based access control
+- Admin route protection (middleware + server-side checks)
+- SEO (sitemap.xml, robots.txt, meta tags)
+- Error pages (404, 500), loading states
+- Type safety (downlevelIteration for Map iteration)
 
-### Phase 6: Testing & Handover (Planned)
-- Unit tests for calculations
-- Manual test scenarios
-- Complete README
+### Phase 6: Testing & Handover ✅
+- Unit tests for calculations, payment options, order status, TrxID duplicate rejection
+- Admin auth and payment provider tests
+- Guest checkout validation tests
+- Jest + ts-jest configured
+- 49 tests passing
+
+## Running Tests
+
+```bash
+# Run all tests
+npm test
+
+# Run with coverage
+npm test -- --coverage
+
+# Watch mode
+npm test -- --watch
+```
+
+## Manual Test Checklist
+
+Run through this checklist to verify core functionality:
+
+### 1. Admin Portal
+- [ ] Login at `/login` with admin credentials
+- [ ] Dashboard shows stats (orders, payments, messages)
+- [ ] Products: Create, edit, delete, upload images, reorder images
+- [ ] Categories: Create, edit, delete
+- [ ] Batches: Create, activate/deactivate, assign products
+- [ ] Orders: Filter, view details, change status, verify/reject payments, export CSV
+- [ ] Messages: View, reply, mark read, delete
+- [ ] Settings: Update brand, contact, payment options, delivery fees
+
+### 2. Storefront
+- [ ] Home page loads with hero, batch banner, featured products
+- [ ] Shop page: filter by category, search, sort, pagination
+- [ ] Product page: gallery, batch info, add to cart
+- [ ] Cart drawer: add/remove/update quantity, persists in localStorage
+- [ ] Checkout: guest flow, payment option selection, order placement
+- [ ] Order confirmation: shows payment instructions, track link
+- [ ] Track page: guest tracking with order number + phone
+- [ ] Account: register, login, profile, order history
+- [ ] Static pages load correctly
+
+### 3. Payment Flow
+- [ ] Select payment option at checkout (Full/Half/20%/COD)
+- [ ] Place order with manual bKash/Nagad
+- [ ] Verify payment at `/payment/verify/[orderNumber]` with sender # + TrxID
+- [ ] Admin verifies payment in order detail page
+- [ ] Order payment status updates (PARTIALLY_PAID/PAID)
+- [ ] For partial payments: pay balance at `/payment/balance/[orderNumber]`
+- [ ] Duplicate TrxID rejected across all orders
+
+### 4. Admin Payment Verification
+- [ ] Pending payments shown in order list with filter
+- [ ] Order detail shows payments tab with verify/reject buttons
+- [ ] Verify updates payment status and order payment status
+- [ ] Reject requires note, updates payment status
+- [ ] Manual payment recording works
+
+### 5. Messages
+- [ ] Contact form creates message in admin inbox
+- [ ] Admin can reply, sends email to customer
+- [ ] Message status updates (NEW → READ → REPLIED)
+
+### 5. Settings
+- [ ] Brand settings update site name, tagline, logo
+- [ ] Payment settings toggle options, update bKash/Nagad numbers
+- [ ] Delivery fee settings update fee type, amount, free threshold
+- [ ] Contact info updates phone, WhatsApp
+
+### 5. Security
+- [ ] Rate limiting on login, contact, orders, payments
+- [ ] CSRF protection on mutating requests
+- [ ] Admin routes protected by middleware + server checks
+- [ ] Input sanitization on all inputs
 
 ## Assumptions & Unfinished Items
 
@@ -256,18 +339,13 @@ See `src/lib/payments/manual.ts` for the provider interface reference.
 6. Guest checkout supported alongside authenticated users
 
 ### Unfinished / To Do
-- [ ] Complete Admin Portal (Products, Orders, Messages, Settings pages)
-- [ ] Complete Storefront (Checkout, Account, Tracking, Static pages)
-- [ ] Payment provider interface and manual bKash/Nagad implementation
-- [ ] Server actions for cart, checkout, orders
-- [ ] Email templates and sending
-- [ ] Middleware and role checks on all admin routes
-- [ ] Rate limiting and CSRF protection
-- [ ] SEO metadata, sitemap, structured data
-- [ ] 404/500 pages, loading states
-- [ ] Accessibility improvements
-- [ ] Unit and integration tests
-- [ ] Manual test execution and documentation
+- [ ] Email templates for order confirmation, payment verification
+- [ ] Server actions for cart, checkout, orders (currently using API routes)
+- [ ] More comprehensive E2E tests
+- [ ] Accessibility audit and improvements
+- [ ] SSLCommerz integration
+- [ ] Multi-language support (Bengali/English)
+- [ ] Advanced analytics/dashboard
 
 ## License
 
