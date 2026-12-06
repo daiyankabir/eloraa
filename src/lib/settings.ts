@@ -1,4 +1,5 @@
 import prisma from './prisma'
+import { calculateDeliveryFee, calculatePaymentAmounts } from './utils'
 
 export type BrandSettings = {
   name: string
@@ -139,3 +140,6 @@ export async function updateSetting(key: string, value: unknown) {
     create: { key, value: value as any },
   })
 }
+
+// Re-export utility functions for use in API routes
+export { calculateDeliveryFee, calculatePaymentAmounts } from './utils'
