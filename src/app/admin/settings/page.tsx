@@ -143,7 +143,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                     placeholder="+880 1XXXXXXXXX"
                     defaultValue={contact.whatsapp}
                     type="tel"
-                    helperText="Used for WhatsApp link (digits only)"
+                    helperText="Include your country code, e.g. +8801712345678"
                   />
                 </div>
                 <Button type="submit">

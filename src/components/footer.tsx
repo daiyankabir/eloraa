@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { getBrandSettings, getContactSettings } from '@/lib/settings'
+import { getWhatsAppChatUrl } from '@/lib/utils'
 import { UsersRound, Camera, MessageCircle, CirclePlay, Mail, Phone, MessageSquare } from 'lucide-react'
 
 export async function Footer() {
@@ -8,6 +9,7 @@ export async function Footer() {
     getBrandSettings(),
     getContactSettings(),
   ])
+  const whatsappUrl = getWhatsAppChatUrl(contact.whatsapp)
 
   const currentYear = new Date().getFullYear()
 
@@ -76,10 +78,12 @@ export async function Footer() {
                 <Phone className="w-4 h-4 flex-shrink-0" />
                 <a href={`tel:${contact.phone}`} className="hover:text-foreground transition-colors">{contact.phone}</a>
               </li>
-              <li className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 flex-shrink-0" />
-                <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">WhatsApp</a>
-              </li>
+              {whatsappUrl && (
+                <li className="flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4 flex-shrink-0" />
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">WhatsApp</a>
+                </li>
+              )}
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 flex-shrink-0" />
                 <a href="mailto:hello@eloraa.com" className="hover:text-foreground transition-colors">hello@eloraa.com</a>
@@ -99,6 +103,18 @@ export async function Footer() {
           </div>
         </div>
       </div>
+      {whatsappUrl && (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with Eloraa on WhatsApp"
+          title="Chat with us on WhatsApp"
+          className="fixed bottom-5 right-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#1fb95a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+        >
+          <MessageCircle className="h-7 w-7" aria-hidden="true" />
+        </a>
+      )}
     </footer>
   )
 }

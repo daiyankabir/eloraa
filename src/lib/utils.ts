@@ -51,6 +51,16 @@ export function formatBangladeshPhone(phone: string): string {
   return phone
 }
 
+export function getWhatsAppChatUrl(phone: string): string | null {
+  const digits = phone.replace(/\D/g, '')
+  const internationalNumber = /^01\d{9}$/.test(digits) ? `88${digits}` : digits
+
+  if (!/^[1-9]\d{7,14}$/.test(internationalNumber)) return null
+
+  const message = encodeURIComponent('Hi Eloraa, I have a question.')
+  return `https://wa.me/${internationalNumber}?text=${message}`
+}
+
 export function slugify(text: string): string {
   return text
     .toLowerCase()

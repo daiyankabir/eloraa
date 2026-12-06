@@ -3,7 +3,8 @@ import {
   calculatePaymentAmounts, 
   formatBDT,
   validateBangladeshPhone,
-  formatBangladeshPhone 
+  formatBangladeshPhone,
+  getWhatsAppChatUrl,
 } from '@/lib/utils'
 
 describe('Utility Functions', () => {
@@ -61,6 +62,20 @@ describe('Utility Functions', () => {
     it('returns original if invalid format', () => {
       expect(formatBangladeshPhone('123')).toBe('123')
       expect(formatBangladeshPhone('0171234567')).toBe('0171234567')
+    })
+  })
+
+  describe('getWhatsAppChatUrl', () => {
+    it('creates a chat link from a local Bangladesh mobile number', () => {
+      expect(getWhatsAppChatUrl('01712345678')).toBe(
+        'https://wa.me/8801712345678?text=Hi%20Eloraa%2C%20I%20have%20a%20question.'
+      )
+    })
+
+    it('accepts international numbers and rejects unset placeholder numbers', () => {
+      expect(getWhatsAppChatUrl('+1 202 555 0123')).toContain('https://wa.me/12025550123?')
+      expect(getWhatsAppChatUrl('+880 1XXXXXXXXX')).toBeNull()
+      expect(getWhatsAppChatUrl('123')).toBeNull()
     })
   })
 
