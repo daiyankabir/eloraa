@@ -66,6 +66,36 @@
   }
 }
 
+@layer components {
+  .btn {
+    @apply inline-flex h-10 items-center justify-center whitespace-nowrap rounded-md border border-transparent bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply border-transparent bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+
+  .btn-outline {
+    @apply border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground;
+  }
+
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground;
+  }
+
+  .btn-icon {
+    @apply h-10 w-10 px-0;
+  }
+
+  .btn-sm {
+    @apply h-9 px-3 text-sm;
+  }
+
+  .btn-lg {
+    @apply h-11 px-8;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

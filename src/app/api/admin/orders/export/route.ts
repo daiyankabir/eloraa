@@ -14,7 +14,6 @@ export async function GET(request: Request) {
   const status = searchParams.get('status')
   const paymentStatus = searchParams.get('paymentStatus')
   const pendingPayments = searchParams.get('pendingPayments')
-  const batch = searchParams.get('batch')
   const dateFrom = searchParams.get('dateFrom')
   const dateTo = searchParams.get('dateTo')
 
@@ -30,7 +29,6 @@ export async function GET(request: Request) {
   }
   if (status) where.orderStatus = status
   if (paymentStatus) where.paymentStatus = paymentStatus
-  if (batch) where.batchId = batch
   if (pendingPayments === 'true') {
     where.payments = { some: { status: 'PENDING_VERIFICATION' } }
   }
@@ -44,7 +42,6 @@ export async function GET(request: Request) {
     where,
     include: {
       user: { select: { id: true, name: true, email: true } },
-      batch: { select: { id: true, name: true } },
       items: { include: { product: { select: { name: true } } } },
       payments: true,
     },
@@ -62,7 +59,10 @@ export async function GET(request: Request) {
     'Shipping Address',
     'District',
     'Notes',
-    'Batch',
+    'Original Fulfillment Name',
+    'Original Fulfillment Start',
+    'Original Fulfillment End',
+    'Original Delivery Estimate',
     'Subtotal (BDT)',
     'Delivery Fee (BDT)',
     'Total (BDT)',
@@ -85,7 +85,10 @@ export async function GET(request: Request) {
     order.shippingAddress.replace(/\n/g, ' '),
     order.district,
     (order.notes || '').replace(/\n/g, ' '),
-    order.batch?.name || '',
+    order.legacyFulfillmentName || '',
+    order.legacyFulfillmentStartAt?.toISOString() || '',
+    order.legacyFulfillmentEndAt?.toISOString() || '',
+    order.legacyDeliveryEstimate || '',
     order.subtotalBDT.toString(),
     order.deliveryFeeBDT.toString(),
     order.totalBDT.toString(),

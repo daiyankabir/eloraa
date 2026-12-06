@@ -25,7 +25,6 @@ export async function GET(
             },
           },
         },
-        batch: true,
         payments: { orderBy: { createdAt: 'desc' } },
         statusHistory: { orderBy: { changedAt: 'desc' } },
       },

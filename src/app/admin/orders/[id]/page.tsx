@@ -58,7 +58,6 @@ async function getOrder(id: string) {
     where: { id },
     include: {
       user: true,
-      batch: true,
       items: {
         include: { product: { select: { id: true, name: true, slug: true, images: { take: 1, orderBy: { sortOrder: 'asc' } } } } },
       },
@@ -141,7 +140,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
       </div>
 
       {/* Order Info Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Customer</CardTitle>
@@ -168,17 +167,6 @@ export default async function OrderPage({ params }: OrderPageProps) {
             <p className="font-medium">{order.district}</p>
             <p className="text-sm text-muted-foreground whitespace-pre-wrap">{order.shippingAddress}</p>
             {order.notes && <p className="text-sm text-muted-foreground mt-1">Note: {order.notes}</p>}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Batch</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="font-medium">{order.batch?.name || '—'}</p>
-            <p className="text-sm text-muted-foreground">Est. Delivery: {order.batch?.estimatedDeliveryText || 'N/A'}</p>
           </CardContent>
         </Card>
 
@@ -213,6 +201,38 @@ export default async function OrderPage({ params }: OrderPageProps) {
           </CardContent>
         </Card>
       </div>
+
+      {(order.legacyFulfillmentName || order.legacyDeliveryEstimate) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Original fulfillment details</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
+            {order.legacyFulfillmentName && (
+              <div>
+                <p className="text-muted-foreground">Original plan</p>
+                <p className="font-medium">{order.legacyFulfillmentName}</p>
+              </div>
+            )}
+            {order.legacyDeliveryEstimate && (
+              <div>
+                <p className="text-muted-foreground">Original delivery estimate</p>
+                <p className="font-medium">{order.legacyDeliveryEstimate}</p>
+              </div>
+            )}
+            {(order.legacyFulfillmentStartAt || order.legacyFulfillmentEndAt) && (
+              <div>
+                <p className="text-muted-foreground">Original ordering window</p>
+                <p className="font-medium">
+                  {order.legacyFulfillmentStartAt ? formatDateTime(order.legacyFulfillmentStartAt) : '—'}
+                  {' – '}
+                  {order.legacyFulfillmentEndAt ? formatDateTime(order.legacyFulfillmentEndAt) : '—'}
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Tabs */}
       <Tabs defaultValue="items" className="space-y-4">

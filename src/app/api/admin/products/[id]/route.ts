@@ -37,7 +37,6 @@ export async function GET(
     include: {
       category: true,
       images: { orderBy: { sortOrder: 'asc' } },
-      batchProducts: { include: { batch: true } },
     },
   })
 
@@ -147,15 +146,6 @@ export async function DELETE(
   const { id } = await params
 
   try {
-    // Check if product is in any batches
-    const batchProducts = await prisma.batchProduct.count({ where: { productId: id } })
-    if (batchProducts > 0) {
-      return NextResponse.json(
-        { error: 'Cannot delete product that is in active batches' },
-        { status: 400 }
-      )
-    }
-
     // Check if product has order items
     const orderItems = await prisma.orderItem.count({ where: { productId: id } })
     if (orderItems > 0) {

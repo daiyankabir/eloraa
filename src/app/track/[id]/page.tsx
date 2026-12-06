@@ -249,17 +249,23 @@ export default function TrackOrderPage() {
                   })}
                 </div>
 
-                {/* Batch Info */}
-                {order.batch && (
-                  <div className="mt-6 p-4 rounded-lg bg-sage-50 border border-sage-200">
-                    <div className="flex items-center gap-2 text-sage-800 mb-2">
-                      <Truck className="w-5 h-5" />
-                      <span className="font-medium">Batch: {order.batch.name}</span>
-                    </div>
-                    <p className="text-sm text-sage-700">{order.batch.estimatedDeliveryText}</p>
-                    <p className="text-sm text-sage-700 mt-1">
-                      Batch closes: {new Date(order.batch.closeDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                    </p>
+                {(order.legacyFulfillmentName || order.legacyDeliveryEstimate) && (
+                  <div className="mt-6 rounded-lg border bg-muted/30 p-4">
+                    <p className="font-medium">Original fulfillment details</p>
+                    {order.legacyFulfillmentName && (
+                      <p className="mt-1 text-sm text-muted-foreground">{order.legacyFulfillmentName}</p>
+                    )}
+                    {order.legacyDeliveryEstimate && (
+                      <p className="mt-1 text-sm text-muted-foreground">{order.legacyDeliveryEstimate}</p>
+                    )}
+                    {(order.legacyFulfillmentStartAt || order.legacyFulfillmentEndAt) && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Original ordering window:{' '}
+                        {order.legacyFulfillmentStartAt ? formatDateTime(order.legacyFulfillmentStartAt) : '—'}
+                        {' – '}
+                        {order.legacyFulfillmentEndAt ? formatDateTime(order.legacyFulfillmentEndAt) : '—'}
+                      </p>
+                    )}
                   </div>
                 )}
               </CardContent>

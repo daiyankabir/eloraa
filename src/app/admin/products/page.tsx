@@ -40,7 +40,6 @@ async function getProducts(searchParams: {
       include: {
         category: true,
         images: { orderBy: { sortOrder: 'asc' }, take: 1 },
-        _count: { select: { batchProducts: true } },
       },
       orderBy: { createdAt: 'desc' },
       skip,
@@ -123,7 +122,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               <TableHead className="hidden lg:table-cell">Brand</TableHead>
               <TableHead className="w-48">Price</TableHead>
               <TableHead className="w-36">Status</TableHead>
-              <TableHead className="w-36">In Batches</TableHead>
               <TableHead className="w-60 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -155,9 +153,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                     {statusLabels[product.status]}
                   </Badge>
                 </TableCell>
-                <TableCell>
-                  <span className="text-sm text-muted-foreground">{product._count.batchProducts} batch(es)</span>
-                </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -187,7 +182,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             ))}
             {products.length === 0 && (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-12">
+                <TableCell colSpan={7} className="text-center py-12">
                   <p className="text-muted-foreground">No products found</p>
                 </TableCell>
               </TableRow>

@@ -1,28 +1,26 @@
 import prisma from '@/lib/prisma'
 import { formatDate } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { MoreHorizontal, Mail, Search } from 'lucide-react'
+import { MoreHorizontal, Mail } from 'lucide-react'
 import Link from 'next/link'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
-import { cn } from '@/lib/utils'
-
-const statusOptions = [
-  { value: 'NEW', label: 'New' },
-  { value: 'READ', label: 'Read' },
-  { value: 'REPLIED', label: 'Replied' },
-]
+import { MessageFilters } from './message-filters'
 
 const statusColors: Record<string, string> = {
   NEW: 'bg-blue-100 text-blue-800',
   READ: 'bg-green-100 text-green-800',
   REPLIED: 'bg-gray-100 text-gray-800',
 }
+
+const statusOptions = [
+  { value: 'NEW', label: 'New' },
+  { value: 'READ', label: 'Read' },
+  { value: 'REPLIED', label: 'Replied' },
+]
 
 async function getMessages(searchParams: {
   search?: string
@@ -87,38 +85,7 @@ export default async function MessagesPage({ searchParams }: MessagesPageProps) 
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex-1 relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            type="search"
-            placeholder="Search name, email, subject, order #..."
-            defaultValue={params.search}
-            className="w-full pl-10 pr-4 py-2 border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                const url = new URL(window.location.href)
-                if (e.currentTarget.value) url.searchParams.set('search', e.currentTarget.value)
-                else url.searchParams.delete('search')
-                url.searchParams.delete('page')
-                window.location.href = url.toString()
-              }
-            }}
-          />
-        </div>
-
-        <Select value={params.status || ''} onValueChange={(value) => updateUrl('status', value)}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filter by Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="">All Statuses</SelectItem>
-            {statusOptions.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <MessageFilters search={params.search} status={params.status} />
 
       <div className="text-sm text-muted-foreground">
         Showing {total === 0 ? 0 : (currentPage - 1) * 20 + 1}–{Math.min(currentPage * 20, total)} of {total} message{total !== 1 ? 's' : ''}
@@ -223,14 +190,6 @@ export default async function MessagesPage({ searchParams }: MessagesPageProps) 
       )}
     </div>
   )
-}
-
-function updateUrl(key: string, value: string) {
-  const url = new URL(window.location.href)
-  if (value) url.searchParams.set(key, value)
-  else url.searchParams.delete(key)
-  url.searchParams.delete('page')
-  window.location.href = url.toString()
 }
 
 function buildQueryString(params: any, page: number) {

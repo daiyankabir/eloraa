@@ -133,7 +133,7 @@ test('an orderable product can be added to the cart and passed to checkout', asy
   }
 
   if (!canOrder) {
-    test.skip(true, 'No product in the active preorder batch is currently orderable.')
+    test.skip(true, 'The configured database has no published product available to order.')
   }
 
   await page.getByRole('spinbutton', { name: 'Quantity' }).fill('2')

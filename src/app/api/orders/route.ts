@@ -3,7 +3,6 @@ import prisma from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getPaymentSettings, calculateDeliveryFee, calculatePaymentAmounts } from '@/lib/settings'
-import { getActiveBatch } from '@/lib/utils'
 
 const orderItemSchema = z.object({
   productId: z.string().min(1),
@@ -25,24 +24,6 @@ export async function POST(request: Request) {
   try {
     const body = await request.json()
     const validated = orderSchema.parse(body)
-
-    // Get active batch
-    const batch = await getActiveBatch()
-    if (!batch) {
-      return NextResponse.json(
-        { error: 'No active pre-order batch' },
-        { status: 400 }
-      )
-    }
-
-    // Check batch is open
-    const now = new Date()
-    if (batch.openDate > now || batch.closeDate < now) {
-      return NextResponse.json(
-        { error: 'Pre-order batch is not currently accepting orders' },
-        { status: 400 }
-      )
-    }
 
     // Get payment settings
     const paymentSettings = await getPaymentSettings()
@@ -66,23 +47,20 @@ export async function POST(request: Request) {
         id: { in: productIds },
         status: 'PUBLISHED',
       },
-      include: { batchProducts: { where: { batchId: batch.id } } },
     })
 
     if (products.length !== productIds.length) {
       return NextResponse.json(
-        { error: 'One or more products not available in current batch' },
+        { error: 'One or more products are unavailable' },
         { status: 400 }
       )
     }
 
-    // Check product quantities against batch limits
     for (const [productId, quantity] of quantitiesByProduct) {
       const product = products.find(p => p.id === productId)
-      const batchProduct = product?.batchProducts[0]
-      if (batchProduct?.maxQuantity && quantity > batchProduct.maxQuantity) {
+      if (quantity > 100) {
         return NextResponse.json(
-          { error: `Quantity exceeds maximum allowed for ${product?.name}` },
+          { error: `Maximum quantity per product is 100${product ? ` (${product.name})` : ''}` },
           { status: 400 }
         )
       }
@@ -137,7 +115,6 @@ export async function POST(request: Request) {
         shippingAddress: validated.address,
         district: validated.district,
         notes: validated.notes,
-        batchId: batch.id,
         subtotalBDT,
         deliveryFeeBDT,
         totalBDT,
@@ -150,7 +127,6 @@ export async function POST(request: Request) {
       },
       include: {
         items: true,
-        batch: true,
       },
     })
 
@@ -199,7 +175,6 @@ export async function GET(request: Request) {
     where,
     include: {
       items: { include: { product: { select: { name: true, images: { take: 1, orderBy: { sortOrder: 'asc' } } } } } },
-      batch: true,
       payments: true,
       statusHistory: { orderBy: { changedAt: 'desc' } },
     },

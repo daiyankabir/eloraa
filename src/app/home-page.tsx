@@ -16,37 +16,10 @@ async function safeQuery<T>(query: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-async function getActiveBatch() {
-  return safeQuery(async () => {
-    const now = new Date()
-    return prisma.preorderBatch.findFirst({
-      where: {
-        isActive: true,
-        openDate: { lte: now },
-        closeDate: { gte: now },
-      },
-      include: {
-        batchProducts: {
-          include: {
-            product: {
-              include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
-            },
-          },
-        },
-      },
-    })
-  }, null)
-}
-
 async function getFeaturedProducts() {
   return safeQuery(async () => {
-    const batch = await getActiveBatch()
-    if (!batch) return []
-
-    const productIds = batch.batchProducts.map((bp) => bp.productId)
     return prisma.product.findMany({
       where: {
-        id: { in: productIds },
         status: { in: ['PUBLISHED', 'UNAVAILABLE'] },
       },
       include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
@@ -125,7 +98,7 @@ export async function HomePage() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <h2 className="font-display text-2xl lg:text-3xl font-semibold">Featured Products</h2>
-                <p className="text-muted-foreground mt-1">From the current pre-order batch</p>
+                <p className="text-muted-foreground mt-1">A selection from our catalog</p>
               </div>
               <Link href="/shop" className="text-sm font-medium text-primary hover:underline">
                 View All →
@@ -193,7 +166,7 @@ export async function HomePage() {
       <section className="py-16 lg:py-24 bg-sage-900 text-white">
         <div className="container mx-auto px-4 text-center max-w-2xl">
           <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Stay Updated</h2>
-          <p className="text-sage-200 mb-6">Get notified when new batches open and exclusive offers.</p>
+          <p className="text-sage-200 mb-6">Get updates about new products and exclusive offers.</p>
           <form className="flex flex-col sm:flex-row gap-3 justify-center" action="/newsletter" method="POST">
             <input
               type="email"

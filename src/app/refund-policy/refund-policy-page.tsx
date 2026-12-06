@@ -1,29 +1,16 @@
 import Link from 'next/link'
-import { getBrandSettings } from '@/lib/settings'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { AlertCircle, CheckCircle, Clock, RotateCcw, Shield, CreditCard } from 'lucide-react'
+import { AlertCircle, CheckCircle, Clock, Shield, CreditCard } from 'lucide-react'
 
 const policies = [
   {
-    title: 'Before Batch Closes',
-    description: 'Full refund available anytime before the pre-order batch closes.',
+    title: 'Order Changes and Cancellations',
+    description: 'Contact support with your order number as soon as possible. Available options depend on the order status.',
     icon: CheckCircle,
     color: 'green',
     details: [
-      'Cancel anytime via account dashboard or contact support',
-      'Full refund to original payment method within 5-7 business days',
-      'No cancellation fees',
-    ],
-  },
-  {
-    title: 'After Batch Closes (Before Shipment from Germany)',
-    description: 'Partial refund minus processing fees once batch is closed but before products ship from Germany.',
-    icon: AlertCircle,
-    color: 'yellow',
-    details: [
-      'Refund = Amount paid - 10% processing fee',
-      'Batch closure means orders already placed with German suppliers',
-      'Contact support within 48 hours of batch close for best outcome',
+      'Share your order number and request with our support team',
+      'Support will confirm the available options and any applicable charges',
     ],
   },
   {
@@ -45,7 +32,7 @@ const policies = [
     details: [
       'Report within 24 hours of delivery with clear photos',
       'Keep original packaging for inspection',
-      'Choose: Full refund OR free replacement in next batch',
+      'Choose: Full refund or replacement, subject to availability',
       'Return shipping covered by us',
     ],
   },

@@ -19,6 +19,7 @@ A pre-order e-commerce platform for German skin care products (Balea and similar
 eloraa/
 ├── prisma/
 │   ├── schema.prisma      # Database schema
+├── data-migrations/   # One-time data migrations
 │   └── seed.ts            # Seed script
 ├── src/
 │   ├── app/               # Next.js App Router pages
@@ -65,8 +66,8 @@ cp .env.example .env
 # Start services
 docker-compose up -d
 
-# Run migrations and seed
-docker-compose exec app npx prisma migrate dev
+# Apply the current schema and seed
+docker-compose exec app npm run db:push
 docker-compose exec app npm run prisma:seed
 
 # Access app at http://localhost:3000
@@ -81,8 +82,8 @@ npm install
 # Set up local PostgreSQL or use Neon
 # Update .env with your DATABASE_URL and DIRECT_URL
 
-# Run migrations
-npm run prisma:migrate
+# Apply the current schema
+npm run db:push
 
 # Seed database
 npm run prisma:seed
@@ -139,6 +140,19 @@ npm run prisma:seed
 # Open Prisma Studio
 npm run prisma:studio
 ```
+
+### Removing the batch schema from an existing database
+
+Back up the database first. For an existing database, use this rollout to keep the current site working while the new code is deployed:
+
+```bash
+npm run db:prepare-batch-removal
+# Deploy the batch-free application and wait for the deployment to finish
+npm run db:remove-batches
+npm run db:push
+```
+
+The preparation step adds historical fulfillment fields, copies existing order details, and allows the old and new application versions to overlap. After the new deployment is serving traffic and old instances have drained, the final step snapshots any remaining old orders and removes the relation and tables. Run these commands against the intended database using its configured connection strings; production changes require an approved backup and deployment window. Fresh databases only need `npm run db:push`.
 
 ## Production Deployment (Vercel)
 
@@ -207,23 +221,22 @@ See `src/lib/payments/manual.ts` for the provider interface reference.
 
 ### Phase 1: Database ✅
 - Prisma schema with all models
-- Migrations and seed script
-- Admin user, categories, products, batch, settings
+- Data migrations and seed script
+- Admin user, categories, products, settings
 
 ### Phase 2: Admin Portal ✅
 - Login page with role-based access
 - Dashboard with metrics
 - Products CRUD with Cloudinary image upload (drag-drop, reorder, delete)
 - Categories CRUD
-- Preorder batch management (create, edit, activate, deactivate, product assignment)
 - Orders with status history, payment verification, CSV export
 - Messages inbox with reply and email notification
 - Settings (brand, payment options, contact, delivery fees)
 
 ### Phase 3: Storefront ✅
-- Home page with hero, batch banner, featured products, categories
+- Home page with hero, featured products, categories
 - Shop page with category filter, search, sort, pagination
-- Product detail page with image gallery, batch info, add to cart
+- Product detail page with image gallery and add to cart
 - Cart drawer with localStorage persistence, quantity controls
 - Checkout flow (guest + authenticated) with payment option selection
 - Order confirmation with payment instructions
@@ -255,7 +268,7 @@ See `src/lib/payments/manual.ts` for the provider interface reference.
 - Admin auth and payment provider tests
 - Guest checkout validation tests
 - Jest + ts-jest configured
-- 49 tests passing
+- 71 tests passing
 
 ## Running Tests
 
@@ -279,15 +292,14 @@ Run through this checklist to verify core functionality:
 - [ ] Dashboard shows stats (orders, payments, messages)
 - [ ] Products: Create, edit, delete, upload images, reorder images
 - [ ] Categories: Create, edit, delete
-- [ ] Batches: Create, activate/deactivate, assign products
 - [ ] Orders: Filter, view details, change status, verify/reject payments, export CSV
 - [ ] Messages: View, reply, mark read, delete
 - [ ] Settings: Update brand, contact, payment options, delivery fees
 
 ### 2. Storefront
-- [ ] Home page loads with hero, batch banner, featured products
+- [ ] Home page loads with hero, featured products
 - [ ] Shop page: filter by category, search, sort, pagination
-- [ ] Product page: gallery, batch info, add to cart
+- [ ] Product page: gallery, add to cart
 - [ ] Cart drawer: add/remove/update quantity, persists in localStorage
 - [ ] Checkout: guest flow, payment option selection, order placement
 - [ ] Order confirmation: shows payment instructions, track link
@@ -335,8 +347,7 @@ Run through this checklist to verify core functionality:
 2. Cloudinary for image storage
 3. Resend for transactional emails (optional)
 4. Bangladesh timezone (Asia/Dhaka) and currency (BDT)
-5. Single active pre-order batch at a time
-6. Guest checkout supported alongside authenticated users
+5. Guest checkout supported alongside authenticated users
 
 ### Unfinished / To Do
 - [ ] Email templates for order confirmation, payment verification

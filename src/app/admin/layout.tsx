@@ -2,33 +2,10 @@ import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ReactNode } from 'react'
-import {
-  LayoutDashboard,
-  Package,
-  Tag,
-  Calendar,
-  ShoppingCart,
-  MessageSquare,
-  Settings,
-  LogOut,
-  Eye,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { LogOut, Eye, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { getBrandSettings } from '@/lib/settings'
 import { AdminSidebarController } from './sidebar-controller'
-
-const navigation = [
-  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { name: 'Products', href: '/admin/products', icon: Package },
-  { name: 'Categories', href: '/admin/categories', icon: Tag },
-  { name: 'Batches', href: '/admin/batches', icon: Calendar },
-  { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
-  { name: 'Messages', href: '/admin/messages', icon: MessageSquare },
-  { name: 'Settings', href: '/admin/settings', icon: Settings },
-]
+import { AdminNavigation } from './admin-navigation'
 
 export default async function AdminLayout({
   children,
@@ -36,7 +13,6 @@ export default async function AdminLayout({
   children: ReactNode
 }) {
   const session = await auth()
-  const brand = await getBrandSettings()
 
   if (!session?.user || session.user.role !== 'ADMIN') {
     redirect('/login?callbackUrl=/admin')
@@ -52,20 +28,18 @@ export default async function AdminLayout({
             <button
               type="button"
               id="sidebar-toggle"
-              className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
+              className="btn btn-ghost btn-icon md:hidden"
               aria-label="Open sidebar"
               aria-controls="sidebar"
               aria-expanded="false"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
 
             {/* Logo */}
             <Link href="/admin" className="flex items-center gap-2 flex-shrink-0" aria-label="Eloraa Admin Home">
               <span className="font-display text-xl font-semibold text-foreground">Eloraa</span>
-              <span className="hidden sm:inline text-xs text-muted-foreground uppercase tracking-wider">Admin</span>
+              <span className="hidden sm:inline text-sm text-muted-foreground">Store admin</span>
             </Link>
 
             {/* Desktop Actions */}
@@ -97,32 +71,20 @@ export default async function AdminLayout({
         {/* Sidebar */}
         <aside
           id="sidebar"
-          className="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full transform border-r bg-card transition-transform duration-300 ease-in-out md:relative md:translate-x-0"
+          className="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full transform border-r bg-background transition-transform duration-300 ease-in-out md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:translate-x-0 md:bg-card"
           aria-label="Admin navigation"
         >
-          <nav className="flex h-full flex-col p-4" role="navigation" aria-label="Main navigation">
-            <ul className="flex-1 space-y-1" role="list">
-              {navigation.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    href={item.href}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                  >
-                    <item.icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                    <span>{item.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="border-t pt-4">
+          <div className="flex h-full flex-col p-4">
+            <AdminNavigation />
+            <div className="mt-auto border-t pt-4">
               <form action="/api/auth/signout" method="POST">
                 <Button variant="outline" className="w-full justify-start" type="submit">
-                  <LogOut className="w-5 h-5 mr-3" />
+                  <LogOut className="mr-3 h-4 w-4" />
                   Sign Out
                 </Button>
               </form>
             </div>
-          </nav>
+          </div>
         </aside>
 
         {/* Main Content */}

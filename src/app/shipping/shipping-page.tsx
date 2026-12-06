@@ -1,11 +1,10 @@
 import Link from 'next/link'
-import { getBrandSettings, getPaymentSettings } from '@/lib/settings'
+import { getPaymentSettings } from '@/lib/settings'
 import { formatBDT } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Truck, Clock, Shield, Globe, MapPin, AlertCircle, CheckCircle } from 'lucide-react'
 
 export async function ShippingPage() {
-  const brand = await getBrandSettings()
   const payment = await getPaymentSettings()
 
   return (
@@ -30,7 +29,7 @@ export async function ShippingPage() {
           <div className="max-w-4xl mx-auto text-center mb-16">
             <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Delivery Timeline</h2>
             <p className="text-muted-foreground text-lg">
-              Typical timeline from batch close to your doorstep
+              Order progress from product sourcing to your doorstep
             </p>
           </div>
 
@@ -38,33 +37,33 @@ export async function ShippingPage() {
             {[
               {
                 step: '1',
-                title: 'Batch Closes',
-                description: 'Pre-order batch ends. We finalize all orders and prepare bulk purchase list.',
-                duration: 'Day 0',
+                title: 'Order Confirmed',
+                description: 'Your order is received and confirmation details are shared.',
+                duration: '',
               },
               {
                 step: '2',
-                title: 'Purchased in Germany',
-                description: 'Our team buys products from authorized German distributors. Quality verified.',
-                duration: 'Week 1-2',
+                title: 'Product Sourcing',
+                description: 'Our team sources products from authorized German distributors.',
+                duration: '',
               },
               {
                 step: '3',
                 title: 'Air Freight to Bangladesh',
-                description: 'Products shipped via air cargo. Temperature-controlled for sensitive items.',
-                duration: 'Week 2-3',
+                description: 'Products are shipped from Germany to Bangladesh.',
+                duration: '',
               },
               {
                 step: '4',
                 title: 'Customs Clearance',
                 description: 'We handle all customs paperwork and duties. No extra fees for you.',
-                duration: 'Week 3-4',
+                duration: '',
               },
               {
                 step: '5',
                 title: 'Local Delivery',
                 description: 'Final mile delivery via trusted local courier (Sundarban, Paperfly, etc.).',
-                duration: 'Week 4-6',
+                duration: '',
               },
             ].map((item, index) => (
               <div key={index} className="flex gap-6">
@@ -74,7 +73,9 @@ export async function ShippingPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-semibold text-lg">{item.title}</h3>
-                    <span className="text-sm bg-sage-100 text-sage-700 px-2 py-0.5 rounded">{item.duration}</span>
+                    {item.duration && (
+                      <span className="text-sm bg-sage-100 text-sage-700 px-2 py-0.5 rounded">{item.duration}</span>
+                    )}
                   </div>
                   <p className="text-muted-foreground">{item.description}</p>
                 </div>

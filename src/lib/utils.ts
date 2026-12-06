@@ -1,6 +1,5 @@
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import prisma from './prisma'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -99,15 +98,4 @@ export function calculatePaymentAmounts(
   const amountDueNow = Math.round(total * (depositPercent / 100))
   const amountDueLater = total - amountDueNow
   return { amountDueNow, amountDueLater }
-}
-
-export async function getActiveBatch() {
-  const now = new Date()
-  return prisma.preorderBatch.findFirst({
-    where: {
-      isActive: true,
-      openDate: { lte: now },
-      closeDate: { gte: now },
-    },
-  })
 }

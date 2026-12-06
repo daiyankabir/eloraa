@@ -4,11 +4,6 @@ import prisma from '@/lib/prisma'
 const productDetailsInclude = {
   images: { orderBy: { sortOrder: 'asc' } },
   category: true,
-  batchProducts: {
-    include: {
-      batch: true,
-    },
-  },
 } satisfies Prisma.ProductInclude
 
 export type ProductWithDetails = Prisma.ProductGetPayload<{

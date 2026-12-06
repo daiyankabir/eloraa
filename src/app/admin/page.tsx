@@ -1,11 +1,10 @@
 import prisma from '@/lib/prisma'
-import { getBrandSettings, getPaymentSettings } from '@/lib/settings'
+import { getBrandSettings } from '@/lib/settings'
 import { formatBDT, cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { TrendingUp, ShoppingCart, CreditCard, MessageSquare, Package, Calendar } from 'lucide-react'
+import { ShoppingCart, CreditCard, MessageSquare, Package, Settings, Tags } from 'lucide-react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 
 async function getDashboardStats() {
   const now = new Date()
@@ -19,7 +18,6 @@ async function getDashboardStats() {
     partiallyPaidTotal,
     pendingPayments,
     newMessages,
-    activeBatch,
     totalProducts,
     publishedProducts,
   ] = await Promise.all([
@@ -39,10 +37,6 @@ async function getDashboardStats() {
     }),
     prisma.payment.count({ where: { status: 'PENDING_VERIFICATION' } }),
     prisma.message.count({ where: { status: 'NEW' } }),
-    prisma.preorderBatch.findFirst({
-      where: { isActive: true, openDate: { lte: now }, closeDate: { gte: now } },
-      include: { _count: { select: { batchProducts: true } } },
-    }),
     prisma.product.count(),
     prisma.product.count({ where: { status: 'PUBLISHED' } }),
   ])
@@ -58,17 +52,13 @@ async function getDashboardStats() {
     partiallyPaidTotal: partiallyPaidTotal._sum.amountDueLaterBDT || 0,
     pendingPayments,
     newMessages,
-    activeBatch,
     totalProducts,
     publishedProducts,
   }
 }
 
 export default async function AdminDashboard() {
-  const [brand, stats] = await Promise.all([
-    getBrandSettings(),
-    getDashboardStats(),
-  ])
+  const [brand, stats] = await Promise.all([getBrandSettings(), getDashboardStats()])
 
   const statusLabels: Record<string, string> = {
     PLACED: 'Placed',
@@ -97,15 +87,10 @@ export default async function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl lg:text-3xl font-semibold">Dashboard</h1>
-          <p className="text-muted-foreground mt-1">Welcome back! Here's what's happening with your store.</p>
+          <p className="text-sm font-medium text-primary">{brand.name} store</p>
+          <h1 className="font-display text-2xl lg:text-3xl font-semibold">Store overview</h1>
+          <p className="text-muted-foreground mt-1">Products, customer orders, and store activity.</p>
         </div>
-        {stats.activeBatch && (
-          <Link href="/admin/batches" className="btn btn-primary">
-            <Calendar className="w-4 h-4 mr-2" />
-            Manage Active Batch: {stats.activeBatch.name}
-          </Link>
-        )}
       </div>
 
       {/* Stats Grid */}
@@ -113,30 +98,26 @@ export default async function AdminDashboard() {
         <StatCard
           title="New Orders This Month"
           value={stats.newOrders}
-          icon={ShoppingCart}
-          iconColor="text-blue-600 bg-blue-100"
           link="/admin/orders"
+          icon={ShoppingCart}
         />
         <StatCard
-          title="Pending Payments"
+          title="Payments to Verify"
           value={stats.pendingPayments}
+          link="/admin/orders?pendingPayments=true"
           icon={CreditCard}
-          iconColor="text-yellow-600 bg-yellow-100"
-          link="/admin/orders?filter=pending"
         />
         <StatCard
-          title="Unpaid Orders"
+          title="Unpaid Order Value"
           value={formatBDT(stats.unpaidTotal)}
-          icon={TrendingUp}
-          iconColor="text-red-600 bg-red-100"
           link="/admin/orders?paymentStatus=UNPAID"
+          icon={CreditCard}
         />
         <StatCard
           title="New Messages"
           value={stats.newMessages}
-          icon={MessageSquare}
-          iconColor="text-green-600 bg-green-100"
           link="/admin/messages?status=NEW"
+          icon={MessageSquare}
         />
       </div>
 
@@ -148,8 +129,10 @@ export default async function AdminDashboard() {
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.publishedProducts} / {stats.totalProducts}</div>
-            <p className="text-xs text-muted-foreground">Published / Total</p>
+            <Link href="/admin/products" className="text-2xl font-semibold tabular-nums hover:text-primary">
+              {stats.publishedProducts} <span className="text-muted-foreground">/ {stats.totalProducts}</span>
+            </Link>
+            <p className="text-xs text-muted-foreground">Published / total products</p>
           </CardContent>
         </Card>
 
@@ -166,22 +149,14 @@ export default async function AdminDashboard() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Batch</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">All Orders</CardTitle>
+            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-sm font-medium">
-              {stats.activeBatch ? (
-                <>
-                  {stats.activeBatch.name}
-                  <span className="ml-2">
-                    <Badge variant="success">{stats.activeBatch._count.batchProducts} products</Badge>
-                  </span>
-                </>
-              ) : (
-                <span className="text-muted-foreground">No active batch</span>
-              )}
-            </div>
+            <Link href="/admin/orders" className="text-2xl font-semibold tabular-nums hover:text-primary">
+              {stats.totalOrders}
+            </Link>
+            <p className="text-xs text-muted-foreground">Across all order statuses</p>
           </CardContent>
         </Card>
       </div>
@@ -223,16 +198,16 @@ export default async function AdminDashboard() {
               <Package className="w-4 h-4 mr-2" />
               Add Product
             </Link>
-            <Link href="/admin/batches/new" className="btn btn-outline">
-              <Calendar className="w-4 h-4 mr-2" />
-              Create Batch
-            </Link>
             <Link href="/admin/categories/new" className="btn btn-outline">
-              <Package className="w-4 h-4 mr-2" />
+              <Tags className="w-4 h-4 mr-2" />
               Add Category
             </Link>
+            <Link href="/admin/orders" className="btn btn-outline">
+              <ShoppingCart className="w-4 h-4 mr-2" />
+              Manage Orders
+            </Link>
             <Link href="/admin/settings" className="btn btn-outline">
-              <Package className="w-4 h-4 mr-2" />
+              <Settings className="w-4 h-4 mr-2" />
               Settings
             </Link>
           </div>
@@ -246,30 +221,24 @@ function StatCard({
   title,
   value,
   icon: Icon,
-  iconColor,
   link,
 }: {
   title: string
   value: string | number
   icon: React.ComponentType<{ className?: string }>
-  iconColor: string
   link: string
 }) {
   return (
-    <Card>
-      <Link href={link} className="block">
-        <CardContent className="pt-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">{title}</p>
-              <p className="text-2xl font-bold mt-1">{value}</p>
-            </div>
-            <div className={cn('p-3 rounded-xl', iconColor)}>
-              <Icon className="w-6 h-6" />
-            </div>
-          </div>
-        </CardContent>
-      </Link>
-    </Card>
+    <Link
+      href={link}
+      className="group rounded-lg border bg-card p-5 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm text-muted-foreground">{title}</p>
+        <Icon className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true" />
+      </div>
+      <p className="mt-3 text-2xl font-semibold tabular-nums">{value}</p>
+      <span className="sr-only">View details</span>
+    </Link>
   )
 }

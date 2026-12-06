@@ -1,0 +1,101 @@
+jest.mock('@/lib/auth', () => ({
+  auth: jest.fn().mockResolvedValue(null),
+}))
+
+jest.mock('@/lib/prisma', () => ({
+  __esModule: true,
+  default: {
+    product: {
+      findMany: jest.fn(),
+    },
+    order: {
+      findFirst: jest.fn(),
+      create: jest.fn(),
+    },
+  },
+}))
+
+jest.mock('@/lib/settings', () => ({
+  getPaymentSettings: jest.fn().mockResolvedValue({
+    options: {
+      FULL_PAYMENT: { enabled: true, depositPercent: 100 },
+    },
+    deliveryFee: { type: 'flat', amount: 100, freeAbove: 3000 },
+  }),
+  calculateDeliveryFee: jest.fn(() => 100),
+  calculatePaymentAmounts: jest.fn((total: number) => ({
+    amountDueNow: total,
+    amountDueLater: 0,
+  })),
+}))
+
+import { ProductStatus } from '@prisma/client'
+import prisma from '@/lib/prisma'
+import { POST } from '@/app/api/orders/route'
+
+const product = {
+  id: 'product-1',
+  name: 'Balea Med Wash Gel',
+  slug: 'balea-med-wash-gel',
+  description: null,
+  brand: 'Balea',
+  categoryId: 'category-1',
+  priceBDT: 850,
+  compareAtPriceBDT: null,
+  weightGrams: null,
+  expiryNote: null,
+  status: ProductStatus.PUBLISHED,
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+}
+
+function createRequest(items: Array<{ productId: string; quantity: number }>) {
+  return new Request('http://localhost/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Test Customer',
+      phone: '01712345678',
+      address: '123 Test Road, Dhaka',
+      district: 'Dhaka',
+      paymentOption: 'FULL_PAYMENT',
+      items,
+    }),
+  })
+}
+
+describe('order creation', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.mocked(prisma.product.findMany).mockResolvedValue([product])
+    jest.mocked(prisma.order.findFirst).mockResolvedValue(null)
+    jest.mocked(prisma.order.create).mockResolvedValue({
+      id: 'order-1',
+      orderNumber: 'EL-000001',
+      items: [],
+    } as never)
+  })
+
+  it('creates an order for a published product without a batch relation', async () => {
+    const response = await POST(createRequest([{ productId: product.id, quantity: 1 }]))
+
+    expect(response.status).toBe(201)
+    expect(prisma.product.findMany).toHaveBeenCalledWith({
+      where: { id: { in: [product.id] }, status: 'PUBLISHED' },
+    })
+
+    const createArgs = jest.mocked(prisma.order.create).mock.calls[0][0]
+    expect(createArgs.data).not.toHaveProperty('batchId')
+    expect(createArgs.include).toEqual({ items: true })
+  })
+
+  it('enforces the per-product limit after combining duplicate cart lines', async () => {
+    const response = await POST(createRequest([
+      { productId: product.id, quantity: 100 },
+      { productId: product.id, quantity: 1 },
+    ]))
+
+    expect(response.status).toBe(400)
+    expect(prisma.order.create).not.toHaveBeenCalled()
+  })
+})

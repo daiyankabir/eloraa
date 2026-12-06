@@ -1,6 +1,4 @@
 import prisma from '@/lib/prisma'
-import { getBrandSettings } from '@/lib/settings'
-import { formatBDT } from '@/lib/utils'
 import { ProductCard } from '@/components/product-card'
 import { Product } from '@prisma/client'
 import { Suspense } from 'react'
@@ -42,26 +40,8 @@ async function getProducts(
   limit: number = 12
 ) {
   return safeQuery(async () => {
-    const batch = await prisma.preorderBatch.findFirst({
-      where: {
-        isActive: true,
-        openDate: { lte: new Date() },
-        closeDate: { gte: new Date() },
-      },
-    })
-
-    const batchProductIds = batch
-      ? (await prisma.batchProduct.findMany({
-          where: { batchId: batch.id },
-          select: { productId: true },
-        })).map((batchProduct) => batchProduct.productId)
-      : []
-
     const where: any = {
-      OR: [
-        { status: 'UNAVAILABLE' },
-        { id: { in: batchProductIds }, status: 'PUBLISHED' },
-      ],
+      status: { in: ['PUBLISHED', 'UNAVAILABLE'] },
     }
 
     if (categorySlug) {
@@ -121,15 +101,10 @@ async function ShopContent({ searchParams }: ShopPageProps) {
   const sort = params.sort || 'newest'
   const page = parseInt(params.page || '1')
 
-  const [brand, categories, { products, total, totalPages }] = await Promise.all([
-    getBrandSettings(),
+  const [categories, { products, total, totalPages }] = await Promise.all([
     getCategories(),
     getProducts(categorySlug, search, sort, page),
   ])
-
-  const activeCategory = categorySlug
-    ? categories.find((c) => c.slug === categorySlug)
-    : null
 
   return (
     <section className="py-8 lg:py-12">
@@ -137,7 +112,7 @@ async function ShopContent({ searchParams }: ShopPageProps) {
         {/* Header */}
         <div className="mb-8">
           <h1 className="font-display text-2xl lg:text-3xl font-semibold mb-2">Shop</h1>
-          <p className="text-muted-foreground">Browse products from the current pre-order batch</p>
+          <p className="text-muted-foreground">Browse our skincare and beauty catalog</p>
         </div>
 
         <ShopFilters
@@ -206,8 +181,6 @@ async function ShopContent({ searchParams }: ShopPageProps) {
 }
 
 export async function ShopPage({ searchParams }: ShopPageProps) {
-  const brand = await getBrandSettings()
-
   return (
     <main className="flex-1">
       <Suspense fallback={<div className="container mx-auto px-4 py-8">Loading...</div>}>

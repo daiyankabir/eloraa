@@ -1,12 +1,12 @@
 import prisma from '@/lib/prisma'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
 import { Plus, Edit, Trash2, MoreHorizontal } from 'lucide-react'
 import Link from 'next/link'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { AdminSearchInput } from '@/components/admin/admin-search-input'
 
 async function getCategories(searchParams: { search?: string; page?: number }) {
   const { search, page = 1 } = searchParams
@@ -64,23 +64,7 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
       </div>
 
       <div className="flex gap-4 mb-6">
-        <div className="flex-1 relative max-w-md">
-          <input
-            type="search"
-            placeholder="Search categories..."
-            defaultValue={params.search}
-            className="w-full pl-10 pr-4 py-2 border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                const url = new URL(window.location.href)
-                if (e.currentTarget.value) url.searchParams.set('search', e.currentTarget.value)
-                else url.searchParams.delete('search')
-                url.searchParams.delete('page')
-                window.location.href = url.toString()
-              }
-            }}
-          />
-        </div>
+        <AdminSearchInput search={params.search} placeholder="Search categories..." />
       </div>
 
       <div className="rounded-lg border bg-card overflow-hidden">

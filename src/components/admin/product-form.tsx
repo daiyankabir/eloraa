@@ -350,6 +350,9 @@ export function ProductForm({ initialData, categories, isEditing }: ProductFormP
               </Select>
             )}
           />
+          <p className="text-xs text-muted-foreground">
+            Published products appear in the storefront and can be ordered. Choose Currently unavailable to show the product without purchase controls.
+          </p>
         </CardContent>
       </Card>
 

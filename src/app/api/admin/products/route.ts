@@ -115,7 +115,6 @@ export async function GET(request: Request) {
       include: {
         category: true,
         images: { orderBy: { sortOrder: 'asc' }, take: 1 },
-        _count: { select: { batchProducts: true } },
       },
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,

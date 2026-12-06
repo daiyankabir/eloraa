@@ -127,14 +127,12 @@ async function main() {
     },
   ]
 
-  const products = []
   for (let i = 0; i < productsData.length; i++) {
     const product = await prisma.product.upsert({
       where: { slug: productsData[i].slug },
       update: {},
       create: productsData[i],
     })
-    products.push(product)
 
     // Add product images
     await prisma.productImage.create({
@@ -147,45 +145,7 @@ async function main() {
   }
   console.log('✅ Products created')
 
-  // 4. Create active preorder batch
-  const now = new Date()
-  const openDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000) // 1 week ago
-  const closeDate = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000) // 2 weeks from now
-
-  const batch = await prisma.preorderBatch.upsert({
-    where: { id: 'initial-batch' },
-    update: {},
-    create: {
-      id: 'initial-batch',
-      name: 'Spring Collection 2024',
-      openDate,
-      closeDate,
-      estimatedDeliveryText: 'Estimated delivery: Late May 2024',
-      isActive: true,
-    },
-  })
-  console.log('✅ Preorder batch created')
-
-  // 5. Add products to batch
-  for (const product of products.filter(p => p.status === ProductStatus.PUBLISHED)) {
-    await prisma.batchProduct.upsert({
-      where: {
-        batchId_productId: {
-          batchId: batch.id,
-          productId: product.id,
-        },
-      },
-      update: {},
-      create: {
-        batchId: batch.id,
-        productId: product.id,
-        maxQuantity: 100,
-      },
-    })
-  }
-  console.log('✅ Batch products linked')
-
-  // 6. Create brand settings
+  // 4. Create brand settings
   const settings = [
     {
       key: 'brand',

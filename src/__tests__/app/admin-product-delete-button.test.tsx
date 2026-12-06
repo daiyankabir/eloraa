@@ -66,7 +66,7 @@ describe('DeleteProductButton', () => {
   it('shows why deletion was rejected by the server', async () => {
     fetchMock.mockResolvedValue({
       ok: false,
-      json: async () => ({ error: 'Cannot delete product that is in active batches' }),
+      json: async () => ({ error: 'Cannot delete product that has been ordered' }),
     })
     renderButton()
 
@@ -74,7 +74,7 @@ describe('DeleteProductButton', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
 
     expect((await screen.findByRole('alert')).textContent).toContain(
-      'Cannot delete product that is in active batches'
+      'Cannot delete product that has been ordered'
     )
     expect(refresh).not.toHaveBeenCalled()
   })

@@ -145,7 +145,7 @@ export default function AccountOrdersPage() {
                     </div>
                   </div>
 
-                  <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
+                  <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                     <div className='space-y-1'>
                       <p className='text-xs text-muted-foreground'>Items</p>
                       <p className='font-medium'>{order.items?.length || 0} product{order.items?.length !== 1 ? 's' : ''}</p>
@@ -153,10 +153,6 @@ export default function AccountOrdersPage() {
                     <div className='space-y-1'>
                       <p className='text-xs text-muted-foreground'>Payment</p>
                       <p className='font-medium'>{order.paymentOption}</p>
-                    </div>
-                    <div className='space-y-1'>
-                      <p className='text-xs text-muted-foreground'>Batch</p>
-                      <p className='font-medium'>{order.batch?.name || '—'}</p>
                     </div>
                   </div>
 

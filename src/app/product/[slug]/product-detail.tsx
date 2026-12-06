@@ -5,7 +5,6 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { formatBDT } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import type { PreorderBatch } from '@prisma/client'
 import { cn } from '@/lib/utils'
 import type { ProductWithDetails } from '@/lib/products'
 import { useCart } from '@/hooks/use-cart'
@@ -29,22 +28,16 @@ type ProductDetailProduct = Pick<
 
 export function ProductDetail({
   product,
-  batch,
-  isBatchActive,
-  maxQuantity,
 }: {
   product: ProductDetailProduct
-  batch: PreorderBatch | null
-  isBatchActive: boolean
-  maxQuantity: number
 }) {
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [addedToCart, setAddedToCart] = useState(false)
   const { addItem } = useCart()
+  const maxQuantity = 100
 
   const handleAddToCart = () => {
-    if (!isBatchActive) return
     addItem({
       productId: product.id,
       name: product.name,
@@ -131,22 +124,6 @@ export function ProductDetail({
               )}
             </div>
 
-            {/* Batch Info */}
-            {batch && (
-              <div className={cn('p-4 rounded-lg border', isBatchActive ? 'bg-sage-50 border-sage-200' : 'bg-muted/50 border-border')}>
-                <div className="flex items-center gap-2 text-sm mb-2">
-                  <svg className="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span className="font-medium">{isBatchActive ? 'Active Pre-Order Batch' : 'Batch Closed'}</span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {batch.name} • {isBatchActive ? 'Closes' : 'Closed'} {new Date(batch.closeDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1">{batch.estimatedDeliveryText}</p>
-              </div>
-            )}
-
             {/* Description */}
             {product.description && (
               <div className="prose prose-sage max-w-none">
@@ -184,7 +161,7 @@ export function ProductDetail({
                   <p className="text-sm text-yellow-800 mt-1">This product cannot be ordered right now.</p>
                 </div>
               </div>
-            ) : isBatchActive ? (
+            ) : (
               <div className="space-y-4 pt-4 border-t">
                 <div>
                   <label htmlFor="quantity" className="block text-sm font-medium mb-2">Quantity</label>
@@ -244,13 +221,6 @@ export function ProductDetail({
                     'Add to Cart'
                   )}
                 </Button>
-              </div>
-            ) : (
-              <div className="pt-4 border-t">
-                <div className="p-4 rounded-lg bg-muted/50 border border-border text-center">
-                  <p className="text-muted-foreground mb-2">This batch is not currently accepting orders.</p>
-                  <p className="text-sm text-muted-foreground">Check back when the next batch opens.</p>
-                </div>
               </div>
             )}
           </div>

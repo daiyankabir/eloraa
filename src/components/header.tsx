@@ -21,7 +21,7 @@ export function Header() {
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       {/* Top Bar - Announcement */}
       <div className="bg-sage-900 text-white py-2 text-center text-sm hidden sm:block">
-        Free delivery on orders over ৳3,000 • Pre-order batches close every 2 weeks
+        Free delivery on orders over ৳3,000 • Products sourced from Germany
       </div>
 
       {/* Main Header */}
@@ -118,7 +118,7 @@ export function Header() {
               About Eloraa
             </Link>
             <Link href="/how-it-works" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
-              How Pre-Order Works
+              How It Works
             </Link>
             <Link href="/shipping" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
               Shipping & Delivery

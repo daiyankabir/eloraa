@@ -49,7 +49,6 @@ export default function CheckoutPage() {
   const [deliveryFee, setDeliveryFee] = useState(0)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
-  const [batchClosed, setBatchClosed] = useState(false)
 
   const subtotal = getSubtotal()
   const itemCount = getItemCount()
@@ -69,7 +68,6 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     fetchPaymentSettings()
-    checkBatchStatus()
   }, [])
 
   const fetchPaymentSettings = async () => {
@@ -94,18 +92,6 @@ export default function CheckoutPage() {
       setDeliveryFee(Math.round(subtotal * (fee.amount / 100)))
     } else {
       setDeliveryFee(fee.amount)
-    }
-  }
-
-  const checkBatchStatus = async () => {
-    try {
-      const res = await fetch('/api/batch/status')
-      if (res.ok) {
-        const data = await res.json()
-        setBatchClosed(!data.isActive)
-      }
-    } catch (error) {
-      console.error('Failed to check batch status:', error)
     }
   }
 
@@ -177,17 +163,6 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-muted/30 py-8 px-4">
       <div className="container mx-auto max-w-4xl">
-        {/* Batch Closed Warning */}
-        {batchClosed && (
-          <div className="mb-6 p-4 rounded-lg bg-yellow-50 border border-yellow-200 text-yellow-800">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-5 h-5" />
-              <span className="font-medium">Pre-orders are currently closed.</span>
-            </div>
-            <p className="text-sm mt-1">You cannot place orders until the next batch opens.</p>
-          </div>
-        )}
-
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Order Form */}
           <div className="lg:col-span-2 space-y-6">
@@ -356,7 +331,7 @@ export default function CheckoutPage() {
                 </CardContent>
               </Card>
 
-              <Button type="submit" className="w-full" size="lg" loading={submitting} disabled={batchClosed || itemCount === 0}>
+              <Button type="submit" className="w-full" size="lg" loading={submitting} disabled={itemCount === 0}>
                 {submitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
