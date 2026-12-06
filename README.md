@@ -4,13 +4,13 @@ A pre-order e-commerce platform for German skin care products (Balea and similar
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router, TypeScript)
+- **Framework**: Next.js 16 with React 19 (App Router, TypeScript)
 - **Styling**: Tailwind CSS
 - **Database**: PostgreSQL (Neon) with Prisma ORM
 - **Auth**: Auth.js v5 with bcrypt password hashing
 - **Images**: Cloudinary
 - **Email**: Resend (optional - app runs without it)
-- **Validation**: Zod
+- **Validation**: Zod 4
 - **Deployment**: Vercel (Singapore region - sin1)
 
 ## Project Structure
@@ -46,7 +46,7 @@ eloraa/
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 20.9+
 - PostgreSQL (Neon recommended)
 - Cloudinary account
 - Resend account (optional)

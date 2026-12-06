@@ -25,7 +25,8 @@ const batchSchema = z.object({
   productIds: z.array(z.string()).default([]),
 })
 
-type BatchFormData = z.infer<typeof batchSchema>
+type BatchFormInput = z.input<typeof batchSchema>
+type BatchFormData = z.output<typeof batchSchema>
 
 interface BatchFormProps {
   initialData?: Partial<BatchFormData> & { id?: string }
@@ -39,7 +40,7 @@ export function BatchForm({ initialData, products, isEditing, activeBatchId }: B
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [selectedProducts, setSelectedProducts] = useState<string[]>(initialData?.productIds || [])
 
-  const form = useForm<BatchFormData>({
+  const form = useForm<BatchFormInput, undefined, BatchFormData>({
     resolver: zodResolver(batchSchema),
     defaultValues: {
       name: '',
@@ -62,7 +63,6 @@ export function BatchForm({ initialData, products, isEditing, activeBatchId }: B
         isActive: initialData.isActive || false,
         productIds: initialData.productIds || [],
       })
-      setSelectedProducts(initialData.productIds || [])
     }
   }, [initialData, form])
 

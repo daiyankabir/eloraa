@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { loginRateLimiter, contactRateLimiter, orderRateLimiter, paymentRateLimiter, apiRateLimiter, trxIdRateLimiter } from '@/lib/ratelimit'
 import { csrfProtection } from '@/lib/csrf'
 
-export default auth(async (req) => {
-  const { nextUrl, method } = req
+export const proxy = auth(async (req) => {
+  const { nextUrl } = req
   const isLoggedIn = !!req.auth
   const isAdmin = req.auth?.user?.role === 'ADMIN'
 
@@ -67,13 +67,6 @@ export default auth(async (req) => {
   }
 
   // CSRF protection for mutating requests
-  const csrfExemptPaths = [
-    '/api/auth/',
-    '/api/webhooks/',
-    '/api/payments/webhook',
-    '/api/contact', // Contact form has its own validation
-  ]
-  
   const csrfResult = await csrfProtection(req, [
     '/api/auth/',
     '/api/webhooks/',

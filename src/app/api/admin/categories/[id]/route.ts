@@ -70,7 +70,7 @@ export async function PUT(
   } catch (error) {
     if (error instanceof z.ZodError) {
       const fieldErrors: Record<string, string> = {}
-      error.errors.forEach((e) => {
+      error.issues.forEach((e) => {
         const path = e.path.join('.')
         fieldErrors[path] = e.message
       })

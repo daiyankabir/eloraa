@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getBrandSettings, getContactSettings } from '@/lib/settings'
-import { Facebook, Instagram, Twitter, Youtube, Mail, Phone, MessageSquare } from 'lucide-react'
+import { UsersRound, Camera, MessageCircle, CirclePlay, Mail, Phone, MessageSquare } from 'lucide-react'
 
 export async function Footer() {
   const [brand, contact] = await Promise.all([
@@ -24,16 +24,16 @@ export async function Footer() {
             </p>
             <div className="flex gap-4">
               <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Facebook">
-                <Facebook className="w-5 h-5" />
+                <UsersRound className="w-5 h-5" />
               </a>
               <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Instagram">
-                <Instagram className="w-5 h-5" />
+                <Camera className="w-5 h-5" />
               </a>
               <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Twitter">
-                <Twitter className="w-5 h-5" />
+                <MessageCircle className="w-5 h-5" />
               </a>
               <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="YouTube">
-                <Youtube className="w-5 h-5" />
+                <CirclePlay className="w-5 h-5" />
               </a>
             </div>
           </div>

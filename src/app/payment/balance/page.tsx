@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, Controller } from 'react-hook-form'
@@ -40,11 +40,7 @@ export default function BalancePaymentPage() {
     },
   })
 
-  useEffect(() => {
-    fetchOrder()
-  }, [orderNumber])
-
-  const fetchOrder = async () => {
+  const fetchOrder = useCallback(async () => {
     setLoading(true)
     try {
       const res = await fetch(`/api/orders/${orderNumber}`)
@@ -57,7 +53,11 @@ export default function BalancePaymentPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [orderNumber])
+
+  useEffect(() => {
+    void fetchOrder()
+  }, [fetchOrder])
 
   const handleSubmit = async (data: VerifyFormData) => {
     setError('')

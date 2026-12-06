@@ -24,9 +24,9 @@ const productSchema = z.object({
   description: z.string().optional(),
   brand: z.string().optional(),
   categoryId: z.string().min(1, 'Category is required'),
-  priceBDT: z.coerce.number().int().min(0, 'Price must be a positive integer'),
-  compareAtPriceBDT: z.coerce.number().int().min(0).optional().nullable(),
-  weightGrams: z.coerce.number().int().min(0).optional().nullable(),
+  priceBDT: z.number().int().min(0, 'Price must be a positive integer'),
+  compareAtPriceBDT: z.number().int().min(0).optional().nullable(),
+  weightGrams: z.number().int().min(0).optional().nullable(),
   expiryNote: z.string().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
 })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -63,18 +63,12 @@ export default function TrackOrderPage() {
   const [error, setError] = useState('')
   const [phone, setPhone] = useState('')
 
-  useEffect(() => {
-    if (orderNumber) {
-      fetchOrder()
-    }
-  }, [orderNumber])
-
-  const fetchOrder = async () => {
+  const fetchOrder = useCallback(async (phoneNumber?: string) => {
     setLoading(true)
     setError('')
     try {
       const url = new URL(`/api/orders/${orderNumber}`, window.location.origin)
-      if (phone) url.searchParams.set('phone', phone)
+      if (phoneNumber) url.searchParams.set('phone', phoneNumber)
       const res = await fetch(url.toString())
       if (res.ok) {
         const data = await res.json()
@@ -89,11 +83,17 @@ export default function TrackOrderPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [orderNumber])
+
+  useEffect(() => {
+    if (orderNumber) {
+      void fetchOrder()
+    }
+  }, [orderNumber, fetchOrder])
 
   const handlePhoneSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    fetchOrder()
+    void fetchOrder(phone)
   }
 
   const currentStatusIndex = order ? statusOrder.indexOf(order.orderStatus) : -1

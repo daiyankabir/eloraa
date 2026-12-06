@@ -65,48 +65,46 @@ export async function PUT(
       )
     }
 
-    // If setting as active, deactivate other batches
-    if (validated.isActive) {
-      await prisma.preorderBatch.updateMany({
-        where: { isActive: true, NOT: { id } },
-        data: { isActive: false },
+    const updated = await prisma.$transaction(async (tx) => {
+      if (validated.isActive) {
+        await tx.preorderBatch.updateMany({
+          where: { isActive: true, id: { not: id } },
+          data: { isActive: false },
+        })
+      }
+
+      await tx.preorderBatch.update({
+        where: { id },
+        data: {
+          name: validated.name,
+          openDate,
+          closeDate,
+          estimatedDeliveryText: validated.estimatedDeliveryText,
+          isActive: validated.isActive,
+        },
       })
-    }
 
-    // Update batch
-    await prisma.preorderBatch.update({
-      where: { id },
-      data: {
-        name: validated.name,
-        openDate: new Date(validated.openDate),
-        closeDate: new Date(validated.closeDate),
-        estimatedDeliveryText: validated.estimatedDeliveryText,
-        isActive: validated.isActive,
-      },
-    })
+      await tx.batchProduct.deleteMany({ where: { batchId: id } })
+      if (validated.productIds.length > 0) {
+        await tx.batchProduct.createMany({
+          data: validated.productIds.map((productId) => ({
+            batchId: id,
+            productId,
+          })),
+        })
+      }
 
-    // Update batch products
-    await prisma.batchProduct.deleteMany({ where: { batchId: id } })
-    if (validated.productIds.length > 0) {
-      await prisma.batchProduct.createMany({
-        data: validated.productIds.map((productId) => ({
-          batchId: id,
-          productId,
-        })),
+      return tx.preorderBatch.findUnique({
+        where: { id },
+        include: { batchProducts: true },
       })
-    }
-
-    // Return updated batch
-    const updated = await prisma.preorderBatch.findUnique({
-      where: { id },
-      include: { batchProducts: true },
     })
 
     return NextResponse.json(updated)
   } catch (error) {
     if (error instanceof z.ZodError) {
       const fieldErrors: Record<string, string> = {}
-      error.errors.forEach((e) => {
+      error.issues.forEach((e) => {
         const path = e.path.join('.')
         fieldErrors[path] = e.message
       })

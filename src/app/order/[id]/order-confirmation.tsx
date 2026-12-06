@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -19,11 +19,7 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
 
-  useEffect(() => {
-    fetchOrder()
-  }, [orderNumber])
-
-  const fetchOrder = async () => {
+  const fetchOrder = useCallback(async () => {
     try {
       const res = await fetch(`/api/orders/${orderNumber}`)
       if (res.ok) {
@@ -35,7 +31,11 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
     } finally {
       setLoading(false)
     }
-  }
+  }, [orderNumber])
+
+  useEffect(() => {
+    void fetchOrder()
+  }, [fetchOrder])
 
   const copyOrderNumber = () => {
     navigator.clipboard.writeText(orderNumber)

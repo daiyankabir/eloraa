@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Home, RefreshCw, AlertTriangle, Shield } from 'lucide-react'
@@ -9,25 +8,9 @@ import { Home, RefreshCw, AlertTriangle, Shield } from 'lucide-react'
 // The actual props at runtime will be { error: Error & { digest?: string }, reset: () => void }
 export default function ErrorPage(props: any) {
   const { error, reset } = props
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
+  if (process.env.NODE_ENV === 'development') {
     // Log error to console in development
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Application error:', error)
-    }
-  }, [error])
-
-  if (!mounted) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4 py-12">
-        <div className="text-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    )
+    console.error('Application error:', error)
   }
 
   return (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -28,19 +28,13 @@ function ResetPasswordForm() {
   const email = searchParams.get('email')
   const [reset, setReset] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [validToken, setValidToken] = useState(true)
+  const validToken = Boolean(token && email)
   const [error, setError] = useState('')
 
   const form = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: '', confirmPassword: '' },
   })
-
-  useEffect(() => {
-    if (!token || !email) {
-      setValidToken(false)
-    }
-  }, [token, email])
 
   const handleSubmit = async (data: ResetPasswordFormData) => {
     setError('')
