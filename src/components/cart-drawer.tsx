@@ -51,7 +51,7 @@ export function CartDrawer() {
               <p className="text-muted-foreground">Your cart is empty</p>
               <Link
                 href="/shop"
-                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-sage-800 px-4 py-2 font-medium text-white transition-colors hover:bg-sage-900"
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Continue Shopping
               </Link>
@@ -122,7 +122,7 @@ export function CartDrawer() {
             </div>
             <Link
               href="/checkout"
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-sage-800 px-5 py-3 font-semibold text-white transition-colors hover:bg-sage-900"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               onClick={closeCart}
             >
               Proceed to Checkout

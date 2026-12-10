@@ -132,8 +132,8 @@ export async function RefundPolicyPage() {
             <div className="grid md:grid-cols-3 gap-6">
               <Card className="p-6 text-center">
                 <CardContent>
-                  <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                    <Clock className="w-7 h-7 text-sage-600" />
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                    <Clock className="h-7 w-7 text-primary" />
                   </div>
                   <h3 className="font-semibold mb-2">Step 1: Contact Us</h3>
                   <p className="text-muted-foreground text-sm">
@@ -143,8 +143,8 @@ export async function RefundPolicyPage() {
               </Card>
               <Card className="p-6 text-center">
                 <CardContent>
-                  <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                    <Clock className="w-7 h-7 text-sage-600" />
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                    <Clock className="h-7 w-7 text-primary" />
                   </div>
                   <h3 className="font-semibold mb-2">Step 2: Provide Details</h3>
                   <p className="text-muted-foreground text-sm">
@@ -154,8 +154,8 @@ export async function RefundPolicyPage() {
               </Card>
               <Card className="p-6 text-center">
                 <CardContent>
-                  <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                    <Clock className="w-7 h-7 text-sage-600" />
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                    <Clock className="h-7 w-7 text-primary" />
                   </div>
                   <h3 className="font-semibold mb-2">Step 3: Resolution</h3>
                   <p className="text-muted-foreground text-sm">
@@ -169,11 +169,11 @@ export async function RefundPolicyPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-sage-900 text-white">
+      <section className="bg-brand py-16 text-brand-foreground lg:py-24">
         <div className="container mx-auto px-4 text-center max-w-2xl">
           <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Need Help?</h2>
-          <p className="text-sage-200 mb-6">Our support team is here to assist with any refund questions.</p>
-          <Link href="/contact" className="btn btn-primary btn-lg bg-white text-sage-900 hover:bg-sage-100">
+          <p className="mb-6 text-brand-muted">Our support team is here to assist with any refund questions.</p>
+          <Link href="/contact" className="btn btn-primary btn-lg bg-background text-foreground hover:bg-muted">
             Contact Support
           </Link>
         </div>

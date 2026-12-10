@@ -130,10 +130,10 @@ export default function BalancePaymentPage() {
         {success ? (
           <Card>
             <CardContent className="pt-6 text-center py-12">
-              <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-950">
+                <CheckCircle className="h-8 w-8 text-green-700 dark:text-green-300" />
               </div>
-              <h2 className="font-display text-2xl font-semibold mb-2">Balance Payment Submitted!</h2>
+              <h2 className="mb-2 font-display text-2xl font-semibold">Balance payment submitted</h2>
               <p className="text-muted-foreground mb-6">
                 Your balance payment details have been submitted for verification.
               </p>
@@ -150,9 +150,9 @@ export default function BalancePaymentPage() {
             </div>
 
             {/* Order Summary */}
-            <Card className="mb-6 border-orange-200 bg-orange-50">
+            <Card className="mb-6 border-orange-200 bg-orange-50 dark:border-orange-900 dark:bg-orange-950/40">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-orange-800">
+                <CardTitle className="flex items-center gap-2 text-orange-950 dark:text-orange-100">
                   <CreditCard className="w-5 h-5" />
                   Remaining Balance
                 </CardTitle>
@@ -166,11 +166,11 @@ export default function BalancePaymentPage() {
                   <span className="text-muted-foreground">Total Order</span>
                   <span>{formatBDT(order.totalBDT)}</span>
                 </div>
-                <div className="flex justify-between text-green-600">
+                <div className="flex justify-between text-green-700 dark:text-green-300">
                   <span>Already Paid</span>
                   <span>{formatBDT(order.totalBDT - balanceAmount)}</span>
                 </div>
-                <div className="flex justify-between text-orange-600 font-bold text-xl border-t pt-2">
+                <div className="flex justify-between border-t pt-2 text-xl font-bold text-orange-700 dark:text-orange-300">
                   <span>Balance Due</span>
                   <span>{formatBDT(balanceAmount)}</span>
                 </div>
@@ -178,14 +178,14 @@ export default function BalancePaymentPage() {
             </Card>
 
             {/* Payment Instructions */}
-            <Card className="mb-6 border-blue-200 bg-blue-50">
+            <Card className="mb-6 border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-blue-800">
+                <CardTitle className="flex items-center gap-2 text-blue-950 dark:text-blue-100">
                   <CreditCard className="w-5 h-5" />
                   How to Pay Balance
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm text-blue-900">
+              <CardContent className="space-y-3 text-sm text-blue-950 dark:text-blue-100">
                 <p><strong>bKash Number:</strong> {order.bkashNumber || 'Check SMS/email'}</p>
                 <p><strong>Nagad Number:</strong> {order.nagadNumber || 'Check SMS/email'}</p>
                 <p><strong>Amount:</strong> {formatBDT(balanceAmount)}</p>
@@ -203,7 +203,7 @@ export default function BalancePaymentPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 text-yellow-600" />
+                  <AlertTriangle className="w-5 h-5 text-yellow-700 dark:text-yellow-300" />
                   Submit Balance Payment Details
                 </CardTitle>
               </CardHeader>

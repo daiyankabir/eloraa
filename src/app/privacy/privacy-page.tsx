@@ -151,8 +151,8 @@ export async function PrivacyPage() {
               <Card key={index} className="overflow-hidden">
                 <CardHeader>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-sage-100 flex items-center justify-center">
-                      <section.icon className="w-5 h-5 text-sage-600" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                      <section.icon className="h-5 w-5 text-primary" />
                     </div>
                     <h3 className="font-display text-xl font-semibold">{section.title}</h3>
                   </div>

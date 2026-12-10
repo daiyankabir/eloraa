@@ -11,21 +11,21 @@ import { cn } from '@/lib/utils'
 import { Truck, Package, CreditCard, Clock, AlertCircle } from 'lucide-react'
 
 const statusColors: Record<string, string> = {
-  PLACED: 'bg-blue-100 text-blue-800',
-  CONFIRMED: 'bg-green-100 text-green-800',
-  PURCHASED_IN_GERMANY: 'bg-purple-100 text-purple-800',
-  SHIPPED_BY_AIR: 'bg-indigo-100 text-indigo-800',
-  CUSTOMS: 'bg-yellow-100 text-yellow-800',
-  OUT_FOR_DELIVERY: 'bg-orange-100 text-orange-800',
-  DELIVERED: 'bg-emerald-100 text-emerald-800',
-  CANCELLED: 'bg-red-100 text-red-800',
+  PLACED: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200',
+  CONFIRMED: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200',
+  PURCHASED_IN_GERMANY: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-200',
+  SHIPPED_BY_AIR: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+  CUSTOMS: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200',
+  OUT_FOR_DELIVERY: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200',
+  DELIVERED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+  CANCELLED: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
 }
 
 const paymentStatusColors: Record<string, string> = {
-  UNPAID: 'bg-red-100 text-red-800',
-  PARTIALLY_PAID: 'bg-yellow-100 text-yellow-800',
-  PAID: 'bg-green-100 text-green-800',
-  REFUNDED: 'bg-gray-100 text-gray-800',
+  UNPAID: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
+  PARTIALLY_PAID: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200',
+  PAID: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200',
+  REFUNDED: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
 }
 
 export default function AccountOrdersPage() {

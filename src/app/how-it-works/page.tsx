@@ -1,10 +1,12 @@
-import { Metadata } from 'next'
 import { HowItWorksPage } from './how-it-works-page'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'How Pre-Order Works',
-  description: 'Learn how Eloraa\'s pre-order system works - order now, we ship from Germany to Bangladesh.',
-}
+export const metadata = createPageMetadata({
+  title: 'How Eloraa Pre-Orders Work',
+  description:
+    "Learn how Eloraa's pre-order service works, from ordering German skincare to delivery in Bangladesh.",
+  pathname: '/how-it-works',
+})
 
 export default function Page() {
   return <HowItWorksPage />

@@ -14,23 +14,23 @@ export function ProductCard({ product }: ProductCardProps) {
   const hasComparePrice = product.compareAtPriceBDT && product.compareAtPriceBDT > product.priceBDT
 
   return (
-    <article className="group bg-card rounded-xl border border-border overflow-hidden transition-shadow hover:shadow-lg">
+    <article className="group overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md">
       <Link href={`/product/${product.slug}`} className="block" aria-label={`View ${product.name}`}>
         <div className="relative aspect-square bg-muted overflow-hidden">
           <Image
             src={imageUrl}
             alt={product.name}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transform-none"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
           {hasComparePrice && (
-            <span className="absolute top-3 left-3 bg-sage-600 text-white text-xs font-medium px-2 py-1 rounded">
+            <span className="absolute left-3 top-3 rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground">
               Save {Math.round(((product.compareAtPriceBDT! - product.priceBDT) / product.compareAtPriceBDT!) * 100)}%
             </span>
           )}
           {product.status === 'UNAVAILABLE' && (
-            <span className="absolute top-3 right-3 rounded bg-yellow-100 px-2 py-1 text-xs font-medium text-yellow-900">
+            <span className="absolute right-3 top-3 rounded bg-yellow-100 px-2 py-1 text-xs font-medium text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100">
               Currently unavailable
             </span>
           )}

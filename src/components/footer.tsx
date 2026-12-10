@@ -2,7 +2,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { getBrandSettings, getContactSettings } from '@/lib/settings'
 import { getWhatsAppChatUrl } from '@/lib/utils'
-import { UsersRound, Camera, MessageCircle, CirclePlay, Mail, Phone, MessageSquare } from 'lucide-react'
+import { UsersRound, Camera, MessageCircle, Mail, Phone, MessageSquare } from 'lucide-react'
+import { FACEBOOK_URL, INSTAGRAM_URL } from '@/lib/seo'
 
 export async function Footer() {
   const [brand, contact] = await Promise.all([
@@ -32,17 +33,11 @@ export async function Footer() {
               {brand.tagline}
             </p>
             <div className="flex gap-4">
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Facebook">
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Eloraa on Facebook">
                 <UsersRound className="w-5 h-5" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Instagram">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Eloraa on Instagram">
                 <Camera className="w-5 h-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Twitter">
-                <MessageCircle className="w-5 h-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="YouTube">
-                <CirclePlay className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -53,7 +48,6 @@ export async function Footer() {
             <ul className="space-y-2">
               <li><Link href="/shop" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Shop</Link></li>
               <li><Link href="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">About Eloraa</Link></li>
-              <li><Link href="/how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">How Pre-Order Works</Link></li>
               <li><Link href="/shipping" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Shipping & Delivery</Link></li>
               <li><Link href="/refund-policy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Refund Policy</Link></li>
               <li><Link href="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link></li>
@@ -66,7 +60,6 @@ export async function Footer() {
             <ul className="space-y-2">
               <li><Link href="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"><MessageSquare className="w-4 h-4" /> Contact Us</Link></li>
               <li><Link href="/track" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Track Order</Link></li>
-              <li><Link href="/how-it-works#faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors">FAQ</Link></li>
             </ul>
           </nav>
 
@@ -99,7 +92,7 @@ export async function Footer() {
           </p>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
             <span>Secure payments with bKash & Nagad</span>
-            <span>🇧🇩 Made for Bangladesh</span>
+            <span>Made for Bangladesh</span>
           </div>
         </div>
       </div>
@@ -110,7 +103,7 @@ export async function Footer() {
           rel="noopener noreferrer"
           aria-label="Chat with Eloraa on WhatsApp"
           title="Chat with us on WhatsApp"
-          className="fixed bottom-5 right-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#1fb95a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+          className="fixed bottom-5 right-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-colors hover:bg-[#1fb95a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
         >
           <MessageCircle className="h-7 w-7" aria-hidden="true" />
         </a>

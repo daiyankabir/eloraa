@@ -87,10 +87,10 @@ function ResetPasswordForm() {
       <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4 py-12">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6 text-center py-12">
-            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-8 h-8 text-green-600" />
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-950">
+              <CheckCircle className="h-8 w-8 text-green-700 dark:text-green-300" />
             </div>
-            <h2 className="font-display text-2xl font-semibold mb-2">Password Reset!</h2>
+            <h2 className="mb-2 font-display text-2xl font-semibold">Password reset</h2>
             <p className="text-muted-foreground mb-6">Your password has been successfully updated.</p>
             <Link href="/account/login" className="btn btn-primary">Sign In</Link>
           </CardContent>

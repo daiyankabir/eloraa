@@ -162,7 +162,7 @@ export default function ProfilePage() {
         </Card>
 
         {successMessage && (
-          <div className="mb-6 p-3 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm" role="alert">
+          <div className="mb-6 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900 dark:border-green-900 dark:bg-green-950/40 dark:text-green-100" role="alert">
             {successMessage}
           </div>
         )}

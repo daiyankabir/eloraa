@@ -68,21 +68,21 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
   }
 
   const statusColors: Record<string, string> = {
-    PLACED: 'bg-blue-100 text-blue-800',
-    CONFIRMED: 'bg-green-100 text-green-800',
-    PURCHASED_IN_GERMANY: 'bg-purple-100 text-purple-800',
-    SHIPPED_BY_AIR: 'bg-indigo-100 text-indigo-800',
-    CUSTOMS: 'bg-yellow-100 text-yellow-800',
-    OUT_FOR_DELIVERY: 'bg-orange-100 text-orange-800',
-    DELIVERED: 'bg-emerald-100 text-emerald-800',
-    CANCELLED: 'bg-red-100 text-red-800',
+    PLACED: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200',
+    CONFIRMED: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200',
+    PURCHASED_IN_GERMANY: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-200',
+    SHIPPED_BY_AIR: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+    CUSTOMS: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200',
+    OUT_FOR_DELIVERY: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200',
+    DELIVERED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+    CANCELLED: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
   }
 
   const paymentStatusColors: Record<string, string> = {
-    UNPAID: 'bg-red-100 text-red-800',
-    PARTIALLY_PAID: 'bg-yellow-100 text-yellow-800',
-    PAID: 'bg-green-100 text-green-800',
-    REFUNDED: 'bg-gray-100 text-gray-800',
+    UNPAID: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
+    PARTIALLY_PAID: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200',
+    PAID: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200',
+    REFUNDED: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
   }
 
   if (loading) {
@@ -122,10 +122,10 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
       <div className="container mx-auto max-w-3xl">
         {/* Success Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 mb-4">
-            <CheckCircle className="w-10 h-10 text-green-600" />
+          <div className="mb-4 inline-flex h-20 w-20 items-center justify-center rounded-full bg-green-100 dark:bg-green-950">
+            <CheckCircle className="h-10 w-10 text-green-700 dark:text-green-300" />
           </div>
-          <h1 className="font-display text-2xl lg:text-3xl font-semibold mb-2">Order Confirmed!</h1>
+          <h1 className="mb-2 font-display text-2xl font-semibold lg:text-3xl">Order confirmed</h1>
           <p className="text-muted-foreground">Thank you for your order. We'll process it shortly.</p>
         </div>
 
@@ -145,8 +145,8 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
                   >
                     {copied ? (
                       <>
-                        <Check className="w-4 h-4 mr-1 text-green-600" />
-                        Copied!
+                        <Check className="mr-1 h-4 w-4 text-green-700 dark:text-green-300" />
+                        Copied
                       </>
                     ) : (
                       <Copy className="w-4 h-4" />
@@ -173,21 +173,21 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
         </div>
 
         {/* Payment Instructions */}
-        <Card className="mb-6 border-yellow-200 bg-yellow-50">
+        <Card className="mb-6 border-yellow-200 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950/40">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-yellow-800">
+            <CardTitle className="flex items-center gap-2 text-yellow-950 dark:text-yellow-100">
               <CreditCard className="w-5 h-5" />
               Payment Instructions
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-yellow-900 mb-4">{getPaymentInstructions(order)}</p>
-            <div className="space-y-2 text-sm text-yellow-900">
+            <p className="mb-4 text-yellow-950 dark:text-yellow-100">{getPaymentInstructions(order)}</p>
+            <div className="space-y-2 text-sm text-yellow-950 dark:text-yellow-100">
               <p><strong>bKash/Nagad Number:</strong> {order.bkashNumber || 'Check your SMS/email'}</p>
               <p><strong>Amount Due Now:</strong> {formatBDT(order.amountDueNowBDT)}</p>
               <p><strong>Reference:</strong> {order.orderNumber}</p>
             </div>
-            <p className="text-xs text-yellow-700 mt-4">
+            <p className="mt-4 text-xs text-yellow-900 dark:text-yellow-200">
               After payment, enter the sender number and transaction ID (TrxID) on the payment verification page.
             </p>
           </CardContent>
@@ -231,12 +231,12 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
                 <span>Total</span>
                 <span>{formatBDT(order.totalBDT)}</span>
               </div>
-              <div className="flex justify-between text-green-600 text-sm">
+              <div className="flex justify-between text-sm text-green-700 dark:text-green-300">
                 <span>Amount Due Now</span>
                 <span>{formatBDT(order.amountDueNowBDT)}</span>
               </div>
               {order.amountDueLaterBDT > 0 && (
-                <div className="flex justify-between text-orange-600 text-sm">
+                <div className="flex justify-between text-sm text-orange-700 dark:text-orange-300">
                   <span>Due Before Delivery</span>
                   <span>{formatBDT(order.amountDueLaterBDT)}</span>
                 </div>

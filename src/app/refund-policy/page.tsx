@@ -1,10 +1,12 @@
-import { Metadata } from 'next'
 import { RefundPolicyPage } from './refund-policy-page'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Refund Policy',
-  description: 'Eloraa refund and cancellation policy for pre-order products.',
-}
+  description:
+    "Review Eloraa's refund, return, and cancellation policy for skincare and beauty orders in Bangladesh.",
+  pathname: '/refund-policy',
+})
 
 export default function Page() {
   return <RefundPolicyPage />

@@ -14,7 +14,7 @@ export async function AboutPage() {
       {/* Hero */}
       <section
         data-testid="about-hero"
-        className="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-sage-950 md:min-h-[calc(100svh-6rem)]"
+        className="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-brand md:min-h-[calc(100svh-6rem)]"
       >
         <Image
           src="/images/eloraa-hero.jpg"
@@ -26,8 +26,8 @@ export async function AboutPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-black/15" />
         <div className="container relative z-10 mx-auto px-4 py-12 sm:py-16">
-          <div className="max-w-xl rounded-2xl border border-white/25 bg-black/30 p-6 text-center text-white shadow-2xl backdrop-blur-sm sm:p-10 lg:text-left">
-            <h1 className="mb-6 font-display text-4xl font-semibold tracking-tight sm:text-5xl xl:text-6xl">
+          <div className="max-w-2xl text-left text-white">
+            <h1 className="mb-6 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl xl:text-6xl">
               About {brand.name}
             </h1>
             <p className="mx-auto mb-8 max-w-2xl text-lg text-white/85 sm:text-xl lg:mx-0">
@@ -56,8 +56,8 @@ export async function AboutPage() {
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             <Card className="text-center p-6">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                  <Shield className="w-7 h-7 text-sage-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                  <Shield className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Authentic Products</h3>
                 <p className="text-muted-foreground text-sm">
@@ -68,8 +68,8 @@ export async function AboutPage() {
 
             <Card className="text-center p-6">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                  <Star className="w-7 h-7 text-sage-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                  <Star className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Quality Guaranteed</h3>
                 <p className="text-muted-foreground text-sm">
@@ -80,8 +80,8 @@ export async function AboutPage() {
 
             <Card className="text-center p-6">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                  <Globe className="w-7 h-7 text-sage-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                  <Globe className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Global Reach</h3>
                 <p className="text-muted-foreground text-sm">
@@ -102,8 +102,8 @@ export async function AboutPage() {
 
           <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             <div className="flex gap-4">
-              <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-sage-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-sage-600" />
+              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                <CheckCircle className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <h3 className="font-semibold mb-1">Pre-Order Model</h3>
@@ -114,8 +114,8 @@ export async function AboutPage() {
             </div>
 
             <div className="flex gap-4">
-              <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-sage-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-sage-600" />
+              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                <CheckCircle className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <h3 className="font-semibold mb-1">Flexible Payment</h3>
@@ -126,8 +126,8 @@ export async function AboutPage() {
             </div>
 
             <div className="flex gap-4">
-              <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-sage-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-sage-600" />
+              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                <CheckCircle className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <h3 className="font-semibold mb-1">Local Support</h3>
@@ -138,8 +138,8 @@ export async function AboutPage() {
             </div>
 
             <div className="flex gap-4">
-              <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-sage-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-sage-600" />
+              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                <CheckCircle className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <h3 className="font-semibold mb-1">Transparent Tracking</h3>
@@ -165,8 +165,8 @@ export async function AboutPage() {
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-24 h-24 rounded-xl bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="w-10 h-10 text-sage-600" />
+                <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-xl bg-primary/10">
+                  <Sparkles className="h-10 w-10 text-primary" />
                 </div>
                 <h3 className="font-semibold text-xl mb-2">Balea</h3>
                 <p className="text-muted-foreground text-sm mb-4">
@@ -182,21 +182,21 @@ export async function AboutPage() {
 
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-24 h-24 rounded-xl bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="w-10 h-10 text-sage-600" />
+                <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-xl bg-primary/10">
+                  <Sparkles className="h-10 w-10 text-primary" />
                 </div>
                 <h3 className="font-semibold text-xl mb-2">More Brands Coming</h3>
                 <p className="text-muted-foreground text-sm mb-4">
                   We're continuously adding new German skin care brands to our catalog.
                 </p>
-                <p className="text-sm text-primary">Stay tuned for updates!</p>
+                <p className="text-sm text-primary">We’re adding new brands to the catalog.</p>
               </CardContent>
             </Card>
 
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-24 h-24 rounded-xl bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="w-10 h-10 text-sage-600" />
+                <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-xl bg-primary/10">
+                  <Sparkles className="h-10 w-10 text-primary" />
                 </div>
                 <h3 className="font-semibold text-xl mb-2">Your Requests</h3>
                 <p className="text-muted-foreground text-sm mb-4">
@@ -212,11 +212,11 @@ export async function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-sage-900 text-white">
+      <section className="bg-brand py-16 text-brand-foreground lg:py-24">
         <div className="container mx-auto px-4 text-center max-w-2xl">
           <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Ready to Experience German Skin Care?</h2>
-          <p className="text-sage-200 mb-6">Join thousands of satisfied customers in Bangladesh.</p>
-          <Link href="/shop" className="btn btn-primary btn-lg bg-white text-sage-900 hover:bg-sage-100">
+          <p className="mb-6 text-brand-muted">Explore authentic German skin care sourced through authorized distributors.</p>
+          <Link href="/shop" className="btn btn-primary btn-lg bg-background text-foreground hover:bg-muted">
             Start Shopping
           </Link>
         </div>

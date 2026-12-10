@@ -131,10 +131,10 @@ export default function PaymentVerifyPage() {
         {success ? (
           <Card>
             <CardContent className="pt-6 text-center py-12">
-              <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-950">
+                <CheckCircle className="h-8 w-8 text-green-700 dark:text-green-300" />
               </div>
-              <h2 className="font-display text-2xl font-semibold mb-2">Payment Submitted!</h2>
+              <h2 className="mb-2 font-display text-2xl font-semibold">Payment submitted</h2>
               <p className="text-muted-foreground mb-6">
                 Your payment details have been submitted for verification.
                 You'll receive a confirmation once verified.
@@ -154,9 +154,9 @@ export default function PaymentVerifyPage() {
             </div>
 
             {/* Order Summary */}
-            <Card className="mb-6 border-yellow-200 bg-yellow-50">
+            <Card className="mb-6 border-yellow-200 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950/40">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-yellow-800">
+                <CardTitle className="flex items-center gap-2 text-yellow-950 dark:text-yellow-100">
                   <CreditCard className="w-5 h-5" />
                   Payment Summary
                 </CardTitle>
@@ -171,7 +171,7 @@ export default function PaymentVerifyPage() {
                   <span className="font-bold text-xl">{formatBDT(amountDue)}</span>
                 </div>
                 {isPartialPayment && (
-                  <div className="flex justify-between text-orange-600">
+                  <div className="flex justify-between text-orange-700 dark:text-orange-300">
                     <span>Remaining Balance</span>
                     <span>{formatBDT(order.amountDueLaterBDT)}</span>
                   </div>
@@ -180,14 +180,14 @@ export default function PaymentVerifyPage() {
             </Card>
 
             {/* Payment Instructions */}
-            <Card className="mb-6 border-blue-200 bg-blue-50">
+            <Card className="mb-6 border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-blue-800">
+                <CardTitle className="flex items-center gap-2 text-blue-950 dark:text-blue-100">
                   <CreditCard className="w-5 h-5" />
                   How to Pay
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm text-blue-900">
+              <CardContent className="space-y-3 text-sm text-blue-950 dark:text-blue-100">
                 <p><strong>bKash Number:</strong> {order.bkashNumber || 'Check SMS/email'}</p>
                 <p><strong>Nagad Number:</strong> {order.nagadNumber || 'Check SMS/email'}</p>
                 <p><strong>Amount:</strong> {formatBDT(amountDue)}</p>
@@ -205,7 +205,7 @@ export default function PaymentVerifyPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 text-yellow-600" />
+                  <AlertTriangle className="w-5 h-5 text-yellow-700 dark:text-yellow-300" />
                   Submit Payment Details
                 </CardTitle>
               </CardHeader>

@@ -45,7 +45,7 @@ export async function HowItWorksPage() {
   return (
     <main className="min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-sage-50 to-background py-20 lg:py-32">
+      <section className="relative overflow-hidden bg-muted/40 py-20 lg:py-32">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
             <h1 className="font-display text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-tight text-foreground mb-6">
@@ -70,12 +70,12 @@ export async function HowItWorksPage() {
                 key={step.number}
                 className={`flex flex-col lg:flex-row gap-8 mb-16 ${index % 2 === 1 ? 'lg:flex-row-reverse' : ''} items-center`}
               >
-                <div className="flex-shrink-0 w-20 h-20 rounded-2xl bg-sage-100 flex items-center justify-center lg:w-24 lg:h-24">
-                  <step.icon className="w-10 h-10 text-sage-600 lg:w-12 lg:h-12" />
+                <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/10 lg:h-24 lg:w-24">
+                  <step.icon className="h-10 w-10 text-primary lg:h-12 lg:w-12" />
                 </div>
                 <div className="flex-1 text-center lg:text-left">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="font-display text-3xl font-semibold text-sage-600">{step.number}</span>
+                    <span className="font-display text-3xl font-medium text-primary">{step.number}</span>
                     <h3 className="font-display text-2xl font-semibold">{step.title}</h3>
                   </div>
                   <p className="text-lg text-muted-foreground">{step.description}</p>
@@ -97,8 +97,8 @@ export async function HowItWorksPage() {
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                  <Globe className="w-7 h-7 text-green-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                  <Globe className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">German Sourcing</h3>
                 <p className="text-muted-foreground text-sm">
@@ -109,8 +109,8 @@ export async function HowItWorksPage() {
 
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4">
-                  <Search className="w-7 h-7 text-blue-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                  <Search className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Order Tracking</h3>
                 <p className="text-muted-foreground text-sm">
@@ -121,8 +121,8 @@ export async function HowItWorksPage() {
 
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center mx-auto mb-4">
-                  <Clock className="w-7 h-7 text-purple-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                  <Clock className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Local Support</h3>
                 <p className="text-muted-foreground text-sm">
@@ -178,11 +178,11 @@ export async function HowItWorksPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-sage-900 text-white">
+      <section className="bg-brand py-16 text-brand-foreground lg:py-24">
         <div className="container mx-auto px-4 text-center max-w-2xl">
           <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Ready to Try German Skin Care?</h2>
-          <p className="text-sage-200 mb-6">Browse the catalog and place your order online.</p>
-          <Link href="/shop" className="btn btn-primary btn-lg bg-white text-sage-900 hover:bg-sage-100">
+          <p className="mb-6 text-brand-muted">Browse the catalog and place your order online.</p>
+          <Link href="/shop" className="btn btn-primary btn-lg bg-background text-foreground hover:bg-muted">
             Shop Products
           </Link>
         </div>

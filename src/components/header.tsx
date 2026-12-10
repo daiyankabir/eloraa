@@ -3,24 +3,22 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useCart } from '@/hooks/use-cart'
-import { formatBDT } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { CartDrawer } from '@/components/cart-drawer'
 import { ShoppingCart, Menu, X, Search } from 'lucide-react'
 import { useState } from 'react'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 export function Header() {
-  const { items, getItemCount, getSubtotal, toggleCart, openCart } = useCart()
+  const { getItemCount, openCart } = useCart()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const itemCount = getItemCount()
-  const subtotal = getSubtotal()
 
   return (
     <>
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/95 supports-[backdrop-filter]:bg-background/90">
       {/* Top Bar - Announcement */}
-      <div className="bg-sage-900 text-white py-2 text-center text-sm hidden sm:block">
+      <div className="hidden bg-brand py-2 text-center text-sm text-brand-foreground sm:block">
         Free delivery on orders over ৳3,000 • Products sourced from Germany
       </div>
 
@@ -30,7 +28,7 @@ export function Header() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -49,40 +47,51 @@ export function Header() {
             />
           </Link>
 
+          <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
+            <Link href="/shop" className="text-sm font-medium text-foreground transition-colors hover:text-primary">
+              Shop
+            </Link>
+            <Link href="/about" className="text-sm font-medium text-foreground transition-colors hover:text-primary">
+              About
+            </Link>
+          </nav>
+
           {/* Search */}
-          <div className="hidden md:flex flex-1 max-w-md mx-8">
+          <div className="hidden min-w-0 max-w-sm flex-1 md:flex">
             <Link
               href="/shop"
-              className="flex w-full items-center gap-2 px-4 py-2 bg-muted rounded-lg text-sm text-muted-foreground hover:bg-muted/80 transition-colors"
+              className="flex min-h-11 w-full items-center gap-2 rounded-md bg-muted px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/80"
             >
               <Search className="w-4 h-4" />
-              <span>Search products...</span>
+              <span>Search products</span>
             </Link>
           </div>
 
           {/* Mobile Search */}
           <button
             onClick={() => setSearchOpen(!searchOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
             aria-label="Search"
           >
             <Search className="w-5 h-5" />
           </button>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             {/* Account Link */}
             <Link
               href="/account/orders"
-              className="hidden sm:flex items-center gap-1 px-3 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
+              className="hidden items-center px-3 py-2 text-sm font-medium text-foreground transition-colors hover:text-primary sm:flex"
             >
               Account
             </Link>
 
+            <ThemeToggle />
+
             {/* Cart Button */}
             <button
               onClick={openCart}
-              className="relative p-2 rounded-lg hover:bg-muted transition-colors"
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={`Cart ${itemCount > 0 ? `with ${itemCount} items` : 'empty'}`}
             >
               <ShoppingCart className="w-6 h-6" />
@@ -97,36 +106,33 @@ export function Header() {
 
         {/* Mobile Search Bar */}
         {searchOpen && (
-          <div className="md:hidden py-4 border-t">
+          <div className="py-4 border-t lg:hidden">
             <Link
               href="/shop"
-              className="flex w-full items-center gap-2 px-4 py-2 bg-muted rounded-lg text-sm text-muted-foreground"
+              className="flex min-h-11 w-full items-center gap-2 rounded-md bg-muted px-4 py-2 text-sm text-muted-foreground"
             >
               <Search className="w-4 h-4" />
-              <span>Search products...</span>
+              <span>Search products</span>
             </Link>
           </div>
         )}
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <nav className="md:hidden py-4 border-t space-y-1" role="navigation" aria-label="Mobile menu">
-            <Link href="/shop" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+          <nav className="space-y-1 border-t py-4 lg:hidden" aria-label="Mobile menu">
+            <Link href="/shop" className="block rounded-md px-3 py-3 text-sm font-medium hover:bg-muted" onClick={() => setMobileMenuOpen(false)}>
               Shop
             </Link>
-            <Link href="/about" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/about" className="block rounded-md px-3 py-3 text-sm font-medium hover:bg-muted" onClick={() => setMobileMenuOpen(false)}>
               About Eloraa
             </Link>
-            <Link href="/how-it-works" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
-              How It Works
-            </Link>
-            <Link href="/shipping" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/shipping" className="block rounded-md px-3 py-3 text-sm font-medium hover:bg-muted" onClick={() => setMobileMenuOpen(false)}>
               Shipping & Delivery
             </Link>
-            <Link href="/contact" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/contact" className="block rounded-md px-3 py-3 text-sm font-medium hover:bg-muted" onClick={() => setMobileMenuOpen(false)}>
               Contact
             </Link>
-            <Link href="/account/orders" className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/account/orders" className="block rounded-md px-3 py-3 text-sm font-medium hover:bg-muted" onClick={() => setMobileMenuOpen(false)}>
               My Account
             </Link>
           </nav>

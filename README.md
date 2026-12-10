@@ -115,6 +115,7 @@ npm run dev
 | `NEXTAUTH_URL` | Yes | Same as AUTH_URL (for v4 compatibility) |
 | `ADMIN_SEED_EMAIL` | Yes | Initial admin email |
 | `ADMIN_SEED_PASSWORD` | Yes | Initial admin password (CHANGE IN PRODUCTION!) |
+| `GOOGLE_SITE_VERIFICATION` | No | Optional Google Search Console HTML verification token |
 | `RESEND_API_KEY` | No | Resend API key for emails (app works without it) |
 | `EMAIL_FROM` | No | Sender email (e.g., `Eloraa <noreply@eloraa.com>`) |
 | `NEXT_PUBLIC_SITE_URL` | Yes | Public site URL for sitemap, canonical URLs |
@@ -164,6 +165,8 @@ The preparation step adds historical fulfillment fields, copies existing order d
 3. Add all environment variables from `.env.example`
 4. Set region to **Singapore (sin1)** in Vercel project settings
 5. Deploy
+6. Set `NEXT_PUBLIC_SITE_URL` to the canonical production URL and add the Google Search Console verification token to `GOOGLE_SITE_VERIFICATION`
+7. Verify the domain in Google Search Console and submit `https://eloraa.com/sitemap.xml`
 
 ### Vercel Region Configuration
 

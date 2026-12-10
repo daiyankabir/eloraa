@@ -98,8 +98,8 @@ export default function ContactPage() {
         <div className="grid md:grid-cols-3 gap-6 mb-12">
           <Card className="p-6 text-center">
             <CardContent>
-              <div className="w-12 h-12 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-3">
-                <Mail className="w-6 h-6 text-sage-600" />
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                <Mail className="h-6 w-6 text-primary" />
               </div>
               <h3 className="font-semibold mb-1">Email Us</h3>
               <p className="text-sm text-muted-foreground">support@eloraa.com</p>
@@ -108,8 +108,8 @@ export default function ContactPage() {
           </Card>
           <Card className="p-6 text-center">
             <CardContent>
-              <div className="w-12 h-12 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-3">
-                <Phone className="w-6 h-6 text-sage-600" />
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                <Phone className="h-6 w-6 text-primary" />
               </div>
               <h3 className="font-semibold mb-1">Call/WhatsApp</h3>
               <p className="text-sm text-muted-foreground">+880 1XXXXXXXXX</p>
@@ -118,8 +118,8 @@ export default function ContactPage() {
           </Card>
           <Card className="p-6 text-center">
             <CardContent>
-              <div className="w-12 h-12 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-3">
-                <MessageSquare className="w-6 h-6 text-sage-600" />
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                <MessageSquare className="h-6 w-6 text-primary" />
               </div>
               <h3 className="font-semibold mb-1">Quick Chat</h3>
               <a
@@ -138,10 +138,10 @@ export default function ContactPage() {
         {submitted ? (
           <Card className="mb-8">
             <CardContent className="pt-6 text-center py-12">
-              <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-950">
+                <CheckCircle className="h-8 w-8 text-green-700 dark:text-green-300" />
               </div>
-              <h2 className="font-display text-2xl font-semibold mb-2">Message Sent!</h2>
+              <h2 className="mb-2 font-display text-2xl font-semibold">Message sent</h2>
               <p className="text-muted-foreground mb-6">
                 Thank you for contacting us. We'll get back to you within 24 hours.
               </p>

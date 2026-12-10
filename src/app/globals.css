@@ -4,25 +4,28 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 22 15% 15%;
-    --card: 0 0% 100%;
-    --card-foreground: 22 15% 15%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 22 15% 15%;
-    --primary: 120 25% 30%;
+    --background: 38 35% 97%;
+    --foreground: 25 15% 15%;
+    --card: 40 33% 99%;
+    --card-foreground: 25 15% 15%;
+    --popover: 40 33% 99%;
+    --popover-foreground: 25 15% 15%;
+    --primary: 128 18% 32%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 120 15% 93%;
-    --secondary-foreground: 120 15% 20%;
-    --muted: 120 15% 96%;
-    --muted-foreground: 120 10% 45%;
-    --accent: 120 15% 93%;
-    --accent-foreground: 120 15% 20%;
+    --secondary: 125 15% 91%;
+    --secondary-foreground: 130 19% 24%;
+    --muted: 35 18% 94%;
+    --muted-foreground: 25 10% 40%;
+    --accent: 125 15% 91%;
+    --accent-foreground: 130 19% 24%;
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 120 15% 88%;
-    --input: 120 15% 88%;
-    --ring: 120 25% 30%;
+    --border: 32 13% 85%;
+    --input: 32 13% 85%;
+    --ring: 128 18% 32%;
+    --brand-surface: 128 20% 25%;
+    --brand-foreground: 38 35% 97%;
+    --brand-muted: 120 12% 82%;
     --radius: 0.75rem;
     
     /* Font variables */
@@ -31,25 +34,28 @@
   }
 
   .dark {
-    --background: 22 15% 8%;
-    --foreground: 0 0% 95%;
-    --card: 22 15% 10%;
-    --card-foreground: 0 0% 95%;
-    --popover: 22 15% 10%;
-    --popover-foreground: 0 0% 95%;
-    --primary: 120 25% 55%;
-    --primary-foreground: 22 15% 8%;
-    --secondary: 120 15% 18%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 120 15% 18%;
-    --muted-foreground: 120 10% 60%;
-    --accent: 120 15% 18%;
-    --accent-foreground: 0 0% 95%;
+    --background: 25 12% 9%;
+    --foreground: 38 25% 92%;
+    --card: 25 10% 12%;
+    --card-foreground: 38 25% 92%;
+    --popover: 25 10% 12%;
+    --popover-foreground: 38 25% 92%;
+    --primary: 125 20% 62%;
+    --primary-foreground: 25 12% 10%;
+    --secondary: 125 12% 20%;
+    --secondary-foreground: 38 22% 91%;
+    --muted: 25 10% 17%;
+    --muted-foreground: 33 12% 69%;
+    --accent: 125 12% 20%;
+    --accent-foreground: 38 22% 91%;
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 120 15% 25%;
-    --input: 120 15% 25%;
-    --ring: 120 25% 55%;
+    --border: 28 8% 25%;
+    --input: 28 8% 25%;
+    --ring: 125 20% 62%;
+    --brand-surface: 125 15% 17%;
+    --brand-foreground: 38 25% 92%;
+    --brand-muted: 35 14% 78%;
   }
 }
 
@@ -63,6 +69,17 @@
   }
   html {
     scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -131,7 +148,7 @@
 
 /* Selection */
 ::selection {
-  @apply bg-primary/20 text-primary-foreground;
+  @apply bg-primary/20 text-foreground;
 }
 
 /* Print styles */

@@ -73,18 +73,12 @@ export async function HomePage() {
             <p className="mb-8 font-display text-lg tracking-wide text-white/90 sm:text-xl">
               Skincare • Beauty • Self-care
             </p>
-            <div className="flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <div className="flex flex-col justify-center sm:flex-row lg:justify-start">
               <Link
                 href="/shop"
                 className="inline-flex min-h-12 items-center justify-center rounded-md bg-white px-6 py-3 font-medium text-sage-950 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-sage-100 hover:shadow-lg"
               >
                 Shop Now
-              </Link>
-              <Link
-                href="/about"
-                className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/70 bg-white/10 px-6 py-3 font-medium text-white backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:shadow-lg"
-              >
-                How It Works
               </Link>
             </div>
           </div>
@@ -132,8 +126,8 @@ export async function HomePage() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto text-center">
             <div className="p-6">
-              <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-7 h-7 text-sage-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                <svg className="h-7 w-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               </div>
@@ -141,8 +135,8 @@ export async function HomePage() {
               <p className="text-sm text-muted-foreground">Sourced directly from authorized German distributors</p>
             </div>
             <div className="p-6">
-              <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-7 h-7 text-sage-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                <svg className="h-7 w-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                 </svg>
               </div>
@@ -150,8 +144,8 @@ export async function HomePage() {
               <p className="text-sm text-muted-foreground">Order now, we consolidate and ship from Germany</p>
             </div>
             <div className="p-6">
-              <div className="w-14 h-14 rounded-full bg-sage-100 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-7 h-7 text-sage-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                <svg className="h-7 w-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
@@ -163,23 +157,23 @@ export async function HomePage() {
       </section>
 
       {/* Newsletter / CTA */}
-      <section className="py-16 lg:py-24 bg-sage-900 text-white">
+      <section className="bg-brand py-16 text-brand-foreground lg:py-24">
         <div className="container mx-auto px-4 text-center max-w-2xl">
           <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Stay Updated</h2>
-          <p className="text-sage-200 mb-6">Get updates about new products and exclusive offers.</p>
+          <p className="mb-6 text-brand-muted">Get updates about new products and exclusive offers.</p>
           <form className="flex flex-col sm:flex-row gap-3 justify-center" action="/newsletter" method="POST">
             <input
               type="email"
               name="email"
               placeholder="Enter your email"
-              className="flex-1 px-4 py-3 rounded-md bg-white/10 border border-white/20 text-white placeholder:text-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-400"
+              className="min-h-12 flex-1 rounded-md border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-brand-muted"
               required
             />
             <button type="submit" className="btn btn-primary whitespace-nowrap">
               Subscribe
             </button>
           </form>
-          <p className="text-xs text-sage-400 mt-4">No spam. Unsubscribe anytime.</p>
+          <p className="mt-4 text-xs text-brand-muted">No spam. Unsubscribe anytime.</p>
         </div>
       </section>
     </main>

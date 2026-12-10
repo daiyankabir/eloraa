@@ -4,6 +4,15 @@ import './globals.css'
 import { Providers } from './providers'
 import { Footer } from '@/components/footer'
 import { StorefrontChrome } from '@/components/storefront-chrome'
+import {
+  DEFAULT_SOCIAL_IMAGE,
+  FACEBOOK_URL,
+  INSTAGRAM_URL,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  serializeJsonLd,
+} from '@/lib/seo'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -18,42 +27,68 @@ const playfair = Playfair_Display({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  metadataBase: SITE_URL,
   title: {
-    default: 'Eloraa | Skincare • Beauty • Self-care',
+    default: 'German Skincare & Beauty in Bangladesh',
     template: '%s | Eloraa',
   },
-  description: 'German skin care products delivered to Bangladesh via pre-order. Authentic Balea and more.',
-  keywords: ['skin care', 'German cosmetics', 'Balea', 'Bangladesh', 'pre-order', 'beauty'],
+  description: SITE_DESCRIPTION,
+  keywords: [
+    'German skincare Bangladesh',
+    'authentic skincare Bangladesh',
+    'Balea Bangladesh',
+    'German beauty products',
+    'skincare pre-order Bangladesh',
+  ],
   authors: [{ name: 'Eloraa' }],
   creator: 'Eloraa',
   publisher: 'Eloraa',
   robots: 'index, follow',
   openGraph: {
     type: 'website',
-    locale: 'en_US',
-    url: 'https://eloraa.com',
-    siteName: 'Eloraa',
-    title: 'Eloraa | Skincare • Beauty • Self-care',
-    description: 'German skin care products delivered to Bangladesh via pre-order.',
+    locale: 'en_BD',
+    url: '/',
+    siteName: SITE_NAME,
+    title: 'German Skincare & Beauty in Bangladesh | Eloraa',
+    description: SITE_DESCRIPTION,
     images: [
       {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Eloraa - German Skin Care',
+        url: DEFAULT_SOCIAL_IMAGE,
+        alt: 'Eloraa German skincare and beauty products',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Eloraa | Skincare • Beauty • Self-care',
-    description: 'German skin care products delivered to Bangladesh via pre-order.',
-    images: ['/og-image.jpg'],
+    title: 'German Skincare & Beauty in Bangladesh | Eloraa',
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_SOCIAL_IMAGE],
   },
-  verification: {
-    google: 'google-site-verification-code',
-  },
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
+}
+
+const organizationId = `${SITE_URL.href}#organization`
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': organizationId,
+      name: SITE_NAME,
+      url: SITE_URL.href,
+      logo: new URL('/images/eloraa-logo.png', SITE_URL).href,
+      sameAs: [FACEBOOK_URL, INSTAGRAM_URL],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL.href}#website`,
+      name: SITE_NAME,
+      url: SITE_URL.href,
+      publisher: { '@id': organizationId },
+    },
+  ],
 }
 
 export const viewport: Viewport = {
@@ -78,6 +113,10 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
       </head>
       <body className="font-sans min-h-screen flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+        />
         <Providers>
           <StorefrontChrome footer={<Footer />}>{children}</StorefrontChrome>
         </Providers>

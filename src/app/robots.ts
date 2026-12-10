@@ -1,27 +1,31 @@
 import { MetadataRoute } from 'next'
+import { SITE_URL } from '@/lib/seo'
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://eloraa.com'
-
   return {
     rules: {
       userAgent: '*',
       allow: '/',
       disallow: [
+        '/admin',
         '/admin/',
         '/api/',
+        '/account',
         '/account/',
+        '/login',
         '/checkout',
+        '/payment',
         '/payment/',
+        '/order',
         '/order/',
+        '/track',
         '/track/',
         '/cart',
-        '/api/',
         '/_next/',
         '/*.json$',
       ],
     },
-    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://eloraa.com'}/sitemap.xml`,
-    host: baseUrl,
+    sitemap: new URL('/sitemap.xml', SITE_URL).href,
+    host: SITE_URL.host,
   }
 }

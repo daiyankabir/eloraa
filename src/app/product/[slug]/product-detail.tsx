@@ -156,9 +156,9 @@ export function ProductDetail({
             {/* Quantity & Add to Cart */}
             {product.status === 'UNAVAILABLE' ? (
               <div className="pt-4 border-t">
-                <div role="status" className="p-4 rounded-lg bg-yellow-50 border border-yellow-200 text-center">
-                  <p className="font-medium text-yellow-900">Currently unavailable</p>
-                  <p className="text-sm text-yellow-800 mt-1">This product cannot be ordered right now.</p>
+                <div role="status" className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-center dark:border-yellow-800 dark:bg-yellow-950">
+                  <p className="font-medium text-yellow-950 dark:text-yellow-100">Currently unavailable</p>
+                  <p className="mt-1 text-sm text-yellow-900 dark:text-yellow-200">This product cannot be ordered right now.</p>
                 </div>
               </div>
             ) : (

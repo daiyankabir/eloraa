@@ -1,10 +1,12 @@
-import { Metadata } from 'next'
 import { HomePage } from './home-page'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Skincare • Beauty • Self-care',
-  description: 'Eloraa brings authentic German skin care products to Bangladesh via pre-order. Shop Balea and more.',
-}
+export const metadata = createPageMetadata({
+  title: 'German Skincare & Beauty in Bangladesh | Eloraa',
+  description:
+    'Shop authentic German skincare and beauty products in Bangladesh. Browse trusted brands like Balea with Eloraa pre-order delivery.',
+  pathname: '/',
+})
 
 export default function Page() {
   return <HomePage />

@@ -300,7 +300,7 @@ export default function CheckoutPage() {
                           <div
                             key={option.key}
                             className={cn(
-                              'relative p-4 rounded-lg border transition-all',
+                              'relative rounded-lg border p-4 transition-[border-color,background-color,box-shadow]',
                               form.watch('paymentOption') === option.key
                                 ? 'border-primary bg-primary/5'
                                 : 'border-border hover:border-primary/50'

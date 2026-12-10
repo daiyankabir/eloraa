@@ -67,14 +67,14 @@ export async function ShippingPage() {
               },
             ].map((item, index) => (
               <div key={index} className="flex gap-6">
-                <div className="flex-shrink-0 w-14 h-14 rounded-2xl bg-sage-100 flex items-center justify-center">
-                  <span className="font-display text-2xl font-semibold text-sage-600">{item.step}</span>
+                <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+                  <span className="font-display text-2xl font-medium text-primary">{item.step}</span>
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-semibold text-lg">{item.title}</h3>
                     {item.duration && (
-                      <span className="text-sm bg-sage-100 text-sage-700 px-2 py-0.5 rounded">{item.duration}</span>
+                      <span className="rounded bg-secondary px-2 py-1 text-sm text-secondary-foreground">{item.duration}</span>
                     )}
                   </div>
                   <p className="text-muted-foreground">{item.description}</p>
@@ -93,15 +93,15 @@ export async function ShippingPage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <Card className="p-6 text-center border-2 border-sage-200">
+            <Card className="border-border p-6 text-center">
               <CardHeader>
                 <CardTitle className="flex items-center justify-center gap-2">
-                  <Truck className="w-5 h-5 text-sage-600" />
+                  <Truck className="h-5 w-5 text-primary" />
                   Standard Delivery
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold text-sage-600 mb-2">
+                <p className="mb-2 text-3xl font-semibold text-primary">
                   {payment.deliveryFee.type === 'flat'
                     ? formatBDT(payment.deliveryFee.amount)
                     : `${payment.deliveryFee.amount}%`}
@@ -119,22 +119,22 @@ export async function ShippingPage() {
               </CardContent>
             </Card>
 
-            <Card className="p-6 text-center border-2 border-green-200 bg-green-50 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-green-600 text-white text-xs px-3 py-1 rounded-full">
-                BEST VALUE
+            <Card className="relative border-2 border-green-200 bg-green-50 p-6 text-center dark:border-green-900 dark:bg-green-950/40">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-green-700 px-3 py-1 text-xs text-white dark:bg-green-800">
+                Best value
               </div>
               <CardHeader>
                 <CardTitle className="flex items-center justify-center gap-2">
-                  <Shield className="w-5 h-5 text-green-600" />
+                  <Shield className="h-5 w-5 text-green-700 dark:text-green-300" />
                   Free Delivery
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold text-green-600 mb-2">FREE</p>
+                <p className="mb-2 text-3xl font-semibold text-green-700 dark:text-green-300">Free</p>
                 <p className="text-muted-foreground text-sm mb-4">
                   On orders over {formatBDT(payment.deliveryFee.freeAbove)}
                 </p>
-                <div className="space-y-2 text-sm text-green-700">
+                <div className="space-y-2 text-sm text-green-800 dark:text-green-200">
                   <p>• All standard benefits</p>
                   <p>• Priority processing</p>
                   <p>• Free returns (if applicable)</p>
@@ -145,12 +145,12 @@ export async function ShippingPage() {
             <Card className="p-6 text-center">
               <CardHeader>
                 <CardTitle className="flex items-center justify-center gap-2">
-                  <Clock className="w-5 h-5 text-orange-600" />
+                  <Clock className="h-5 w-5 text-muted-foreground" />
                   Express (Coming Soon)
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold text-orange-600 mb-2">TBD</p>
+                <p className="mb-2 text-3xl font-semibold text-muted-foreground">TBD</p>
                 <p className="text-muted-foreground text-sm mb-4">
                   Faster delivery option
                 </p>
@@ -178,8 +178,8 @@ export async function ShippingPage() {
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4">
-                  <MapPin className="w-7 h-7 text-blue-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                  <MapPin className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Nationwide Delivery</h3>
                 <p className="text-muted-foreground text-sm mb-4">
@@ -195,8 +195,8 @@ export async function ShippingPage() {
 
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="w-7 h-7 text-green-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                  <CheckCircle className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Delivery Process</h3>
                 <p className="text-muted-foreground text-sm mb-4">
@@ -213,8 +213,8 @@ export async function ShippingPage() {
 
             <Card className="p-6 text-center">
               <CardContent>
-                <div className="w-14 h-14 rounded-full bg-yellow-100 flex items-center justify-center mx-auto mb-4">
-                  <AlertCircle className="w-7 h-7 text-yellow-600" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-yellow-100 dark:bg-yellow-950">
+                  <AlertCircle className="h-7 w-7 text-yellow-700 dark:text-yellow-300" />
                 </div>
                 <h3 className="font-semibold mb-2">Important Notes</h3>
                 <p className="text-muted-foreground text-sm mb-4">
@@ -233,11 +233,11 @@ export async function ShippingPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-sage-900 text-white">
+      <section className="bg-brand py-16 text-brand-foreground lg:py-24">
         <div className="container mx-auto px-4 text-center max-w-2xl">
           <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Have Questions?</h2>
-          <p className="text-sage-200 mb-6">Contact our support team for delivery inquiries.</p>
-          <Link href="/contact" className="btn btn-primary btn-lg bg-white text-sage-900 hover:bg-sage-100">
+          <p className="mb-6 text-brand-muted">Contact our support team for delivery inquiries.</p>
+          <Link href="/contact" className="btn btn-primary btn-lg bg-background text-foreground hover:bg-muted">
             Contact Support
           </Link>
         </div>
