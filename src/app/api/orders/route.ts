@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getPaymentSettings, calculatePaymentAmounts } from '@/lib/settings'
-import { calculateDistrictDeliveryFee } from '@/lib/utils'
+import { calculateDistrictDeliveryFee, validateBangladeshPhone } from '@/lib/utils'
 
 const orderItemSchema = z.object({
   productId: z.string().min(1),
@@ -12,8 +12,8 @@ const orderItemSchema = z.object({
 
 const orderSchema = z.object({
   name: z.string().trim().min(2).max(100),
-  phone: z.string().trim().min(11).max(20),
-  email: z.string().email().max(254).optional().nullable(),
+  phone: z.string().trim().refine(validateBangladeshPhone, 'Enter a valid 11-digit Bangladesh mobile number'),
+  email: z.string().trim().email().max(254).optional().nullable().or(z.literal('')),
   address: z.string().trim().min(10).max(500),
   district: z.string().trim().min(2).max(100),
   notes: z.string().trim().max(1000).optional().nullable(),
@@ -99,7 +99,7 @@ export async function POST(request: Request) {
         userId,
         guestName: validated.name,
         guestPhone: validated.phone,
-        guestEmail: validated.email,
+        guestEmail: validated.email || null,
         shippingAddress: validated.address,
         district: validated.district,
         notes: validated.notes,

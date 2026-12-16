@@ -53,14 +53,17 @@ const product = {
 function createRequest(
   items: Array<{ productId: string; quantity: number }>,
   district = 'Dhaka',
-  paymentOption = 'CASH_ON_DELIVERY'
+  paymentOption = 'CASH_ON_DELIVERY',
+  phone = '01712345678',
+  email?: string
 ) {
   return new Request('http://localhost/api/orders', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       name: 'Test Customer',
-      phone: '01712345678',
+      phone,
+      email,
       address: '123 Test Road, Dhaka',
       district,
       paymentOption,
@@ -109,6 +112,25 @@ describe('order creation', () => {
     expect(createArgs.data.paymentOption).toBe('CASH_ON_DELIVERY')
     expect(createArgs.data.amountDueNowBDT).toBe(0)
     expect(createArgs.data.amountDueLaterBDT).toBe(970)
+  })
+
+  it('allows an empty optional email address', async () => {
+    const response = await POST(createRequest([{ productId: product.id, quantity: 1 }], 'Dhaka', 'CASH_ON_DELIVERY', '01712345678', ''))
+
+    expect(response.status).toBe(201)
+    const createArgs = jest.mocked(prisma.order.create).mock.calls[0][0]
+    expect(createArgs.data.guestEmail).toBeNull()
+  })
+
+  it.each([
+    ['10-digit number', '0171234567'],
+    ['12-digit number', '017123456789'],
+    ['invalid mobile prefix', '01012345678'],
+  ])('rejects a %s', async (_description, phone) => {
+    const response = await POST(createRequest([{ productId: product.id, quantity: 1 }], 'Dhaka', 'CASH_ON_DELIVERY', phone))
+
+    expect(response.status).toBe(400)
+    expect(prisma.order.create).not.toHaveBeenCalled()
   })
 
   it('rejects other payment methods', async () => {

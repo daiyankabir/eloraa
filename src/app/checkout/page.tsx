@@ -17,13 +17,12 @@ import {
   calculateDistrictDeliveryFee,
   DEFAULT_DELIVERY_FEES,
   formatBDT,
-  validateBangladeshPhone,
 } from '@/lib/utils'
 import Link from 'next/link'
 
 const checkoutSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
-  phone: z.string().min(11, 'Enter valid Bangladesh phone number').refine(validateBangladeshPhone, 'Invalid Bangladesh phone format (01XXXXXXXXX)'),
+  phone: z.string().regex(/^01[3-9]\d{8}$/, 'Enter a valid 11-digit Bangladesh mobile number'),
   email: z.string().email('Invalid email').optional().or(z.literal('')),
   address: z.string().min(10, 'Full address is required'),
   district: z.string().min(2, 'District is required'),
@@ -199,9 +198,11 @@ export default function CheckoutPage() {
                           label="Phone Number"
                           placeholder="01XXXXXXXXX"
                           type="tel"
+                          inputMode="numeric"
+                          maxLength={11}
                           {...field}
                           error={errors.phone}
-                          helperText="Bangladesh format: 01XXXXXXXXX"
+                          helperText="Enter exactly 11 digits, starting with 013–019"
                         />
                       )}
                     />

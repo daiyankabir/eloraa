@@ -37,9 +37,9 @@ export function generateOrderNumber(sequence: number): string {
 }
 
 export function validateBangladeshPhone(phone: string): boolean {
-  // Bangladesh phone format: 01XXXXXXXXX (11 digits starting with 01)
+  // Bangladesh mobile prefixes 013–019, followed by eight digits.
   const cleaned = phone.replace(/\D/g, '')
-  return /^01\d{9}$/.test(cleaned)
+  return /^01[3-9]\d{8}$/.test(cleaned)
 }
 
 export function formatBangladeshPhone(phone: string): string {
