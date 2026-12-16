@@ -370,7 +370,7 @@ export function ProductForm({ initialData, categories, isEditing }: ProductFormP
                 <span>
                   <span className="block text-sm font-medium">Feature on homepage</span>
                   <span className="mt-1 block text-xs text-muted-foreground">
-                    This will replace the currently featured product.
+                    Feature this product alongside any others you select.
                   </span>
                 </span>
               </label>

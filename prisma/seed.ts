@@ -143,6 +143,42 @@ async function main() {
     { name: 'Mixa Niacinamide SPF 50 (Small)', slug: 'mixa-niacinamide-spf-50-small', description: 'A protective daily cream with SPF 50, niacinamide, and Vitamin E that moisturizes dry skin, prevents sun-induced dark spots, and leaves no white residue.', brand: 'Mixa', categoryId: categoriesBySlug.sunscreen.id, priceBDT: 1550, compareAtPriceBDT: 1800, weightGrams: 50, status: ProductStatus.PUBLISHED },
   ]
 
+  const productImageUrls: Record<string, string> = {
+    'balea-vitamin-c-serum-30ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1777420804/assets/pas/images/5d6ec125-3d7f-477b-8634-6844276a6eec/balea-gesichtsserum-vitamin-c',
+    'balea-zink-cream-50ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1764977106/assets/pas/images/8a3a90da-9a0c-436b-a3b2-2fd8e65ae132/balea-zinkcreme',
+    'balea-pump-and-glow-serum-30ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1773183475/assets/pas/images/cb6dd89c-b5a6-4422-96c0-1604c6aeb89f/balea-serum-beauty-expert-plump-und-glow',
+    'balea-sensitive-lip-balm-2-pack': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1776464258/assets/pas/images/8ff6212d-0a32-4a62-ae2d-711f6d53e8fa/balea-lippenpflege-sensitive',
+    'balea-med-face-cream-50ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1780783849/assets/pas/images/9a00916e-2862-4793-9bac-541faaee5270/balea-med-gesichtscreme-ultra-sensitive',
+    'balea-skin-barrier-repair-cream-50ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1796165826/assets/pas/images/31b50271-33fe-4b18-9fb7-08e1d7646427/balea-gesichtscreme-ultra-sensitive-barriereschutzcreme-reisegroesse',
+    'balea-akut-cream-50ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1778969173/assets/pas/images/98c2b7d9-531a-45ee-914d-3483a702cec9/balea-med-intensivcreme-ultra-sensitive-7-prozent-urea-panthenol',
+    'balea-body-cream-500ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1783738850/assets/pas/images/259a60f0-a5ac-4b17-bdb7-611d61b24ec6/balea-bodycreme-sheabutter-und-arganoel',
+    'balea-facewash-150ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1775252871/assets/pas/images/1b80b1ab-7ed6-45eb-a306-6c93b2443273/balea-waschgel-erfrischend',
+    'balea-korean-sunscreen': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1778282307/assets/pas/images/6a94ac8f-3940-4f64-bd59-0998da6eb489/balea-fluid-beauty-expert-uv-protection-lsf-50',
+    'cerave-cleanser-473ml': 'https://www.rossmann.de/media-neu/775/MAM_7758828/MAM_7758828_SHOP_IMAGE_2.0.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'cerave-cleanser-236ml': 'https://www.rossmann.de/media-neu/775/MAM_7758828/MAM_7758828_SHOP_IMAGE_2.0.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'cerave-lotion-473ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1794910664/assets/pas/images/f79c51b7-a766-4379-992e-49d07c635050/cerave-cerave-feuchtigkeitslotion',
+    'cerave-lotion-236ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1794910664/assets/pas/images/f79c51b7-a766-4379-992e-49d07c635050/cerave-cerave-feuchtigkeitslotion',
+    'cerave-cream-340g': 'https://www.rossmann.de/media-neu/786/MAM_7865712/MAM_7865712_SHOP_IMAGE_2.0.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'cerave-cream-454ml': 'https://www.rossmann.de/media-neu/786/MAM_7865712/MAM_7865712_SHOP_IMAGE_2.0.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'cerave-50ml': 'https://www.rossmann.de/media-neu/786/MAM_7865712/MAM_7865712_SHOP_IMAGE_2.0.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'nivea-soft-cream-200ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1785796154/assets/pas/images/61e61b24-d728-4434-b4b9-beae96703986/nivea-feuchtigkeitscreme-soft-im-tiegel',
+    'nivea-soft-cream-100ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1785796154/assets/pas/images/61e61b24-d728-4434-b4b9-beae96703986/nivea-feuchtigkeitscreme-soft-im-tiegel',
+    'nivea-cocoa-cream-400ml': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1786537346/assets/pas/images/23cd0404-b0c7-481a-a2e0-61128ce2534a/nivea-koerpermilch-body-creme-kakao-dream',
+    'garnier-micellar-water-400ml': 'https://www.rossmann.de/media-neu/103/MAM_10317392/MAM_10317392_SHOP_IMAGE_2.0.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'garnier-micellar-water-100ml': 'https://www.rossmann.de/media-neu/577/MAM_57742903/MAM_57742903_SHOP_IMAGE_1.4.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'the-ordinary-niacinamide-30ml': 'https://cdn.shop-apotheke.com/images/800x0/BE0/465/788/8/BE04657888-p10.jpg',
+    'the-ordinary-niacinamide-60ml': 'https://cdn.shop-apotheke.com/images/800x0/BE0/465/790/4/BE04657904-p1-de.jpg',
+    'the-ordinary-glycolic-acid-100ml': 'https://cdn.shop-apotheke.com/images/800x0/BE0/478/536/6/BE04785366-p10.jpg',
+    'the-ordinary-glycolic-acid-240ml': 'https://cdn.shop-apotheke.com/images/800x0/BE0/465/795/3/BE04657953-p10.jpg',
+    'the-ordinary-salicylic-acid-30ml': 'https://cdn.shop-apotheke.com/images/800x0/BE0/465/793/8/BE04657938-p1.jpg',
+    'vaseline-cocoa-therapy-7g': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1747535553/assets/pas/images/e9cfd9ad-b1c5-4d03-a5c6-5775270aeede/vaseline-lippenpflege-cocoa-butter',
+    'vaseline-original-100ml': 'https://www.rossmann.de/media-neu/655/MAM_6553901/MAM_6553901_SHOP_IMAGE_2.0.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'glass-skin-collagen-mask': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1764980549/assets/pas/images/87932bc7-2735-4879-85c5-d546ab2e2f69/balea-glass-skin-collagen-maske',
+    'labello-rose-4-8g': 'https://www.rossmann.de/media-neu/577/MAM_57746131/MAM_57746131_SHOP_IMAGE_1.4.png?quality=85&auto=webp&width=600&height=600&fit=bounds&format=webp&canvas=600%2C600',
+    'mixa-niacinamide': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1759179605/assets/pas/images/c311b08a-6791-4854-8655-1445aa12c44d/mixa-pflegecreme-niacinamide-bright',
+    'mixa-niacinamide-spf-50-small': 'https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_800,w_800/v1759179569/assets/pas/images/99cf0fd4-ce3b-4996-8a19-64968940b425/mixa-pflegecreme-niacinamide-bright-lsf-50',
+  }
+
   for (let i = 0; i < productsData.length; i++) {
     const product = await prisma.product.upsert({
       where: { slug: productsData[i].slug },
@@ -158,6 +194,19 @@ async function main() {
       },
       create: productsData[i],
     })
+
+    const imageUrl = productImageUrls[product.slug]
+    if (imageUrl) {
+      const existingImage = await prisma.productImage.findFirst({
+        where: { productId: product.id },
+        select: { id: true },
+      })
+      if (!existingImage) {
+        await prisma.productImage.create({
+          data: { productId: product.id, url: imageUrl },
+        })
+      }
+    }
   }
   console.log('✅ Products created')
 

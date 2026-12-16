@@ -77,31 +77,22 @@ export async function PUT(
     }
 
     // Update product
-    const product = await prisma.$transaction(async (transaction) => {
-      if (validated.isFeatured) {
-        await transaction.product.updateMany({
-          where: { isFeatured: true, id: { not: id } },
-          data: { isFeatured: false },
-        })
-      }
-
-      return transaction.product.update({
-        where: { id },
-        data: {
-          name: validated.name,
-          slug: validated.slug,
-          description: validated.description,
-          brand: validated.brand,
-          categoryId: validated.categoryId,
-          priceBDT: validated.priceBDT,
-          compareAtPriceBDT: validated.compareAtPriceBDT,
-          weightGrams: validated.weightGrams,
-          expiryNote: validated.expiryNote,
-          status: validated.status,
-          isFeatured: validated.isFeatured,
-        },
-        include: { images: true, category: true },
-      })
+    const product = await prisma.product.update({
+      where: { id },
+      data: {
+        name: validated.name,
+        slug: validated.slug,
+        description: validated.description,
+        brand: validated.brand,
+        categoryId: validated.categoryId,
+        priceBDT: validated.priceBDT,
+        compareAtPriceBDT: validated.compareAtPriceBDT,
+        weightGrams: validated.weightGrams,
+        expiryNote: validated.expiryNote,
+        status: validated.status,
+        isFeatured: validated.isFeatured,
+      },
+      include: { images: true, category: true },
     })
 
     // Handle images if provided

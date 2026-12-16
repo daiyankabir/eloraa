@@ -10,6 +10,21 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'images.unsplash.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'products.dm-static.com',
+        pathname: '/images/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.rossmann.de',
+        pathname: '/media-neu/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.shop-apotheke.com',
+        pathname: '/images/**',
+      },
     ],
   },
   experimental: {

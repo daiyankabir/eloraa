@@ -11,6 +11,19 @@ test('shop loads and displays interactive filters without a server-component err
   await expect(page.getByLabel('Category')).toBeVisible()
   await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible()
   await expect(page.getByLabel('Sort By')).toBeVisible()
+
+  const productImages = page.locator('article img')
+  await expect(productImages.first()).toBeVisible()
+  await productImages.evaluateAll((images) => {
+    images.forEach((image) => {
+      (image as HTMLImageElement).loading = 'eager'
+    })
+  })
+  await expect.poll(() =>
+    productImages.evaluateAll((images) =>
+      images.every((image) => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0)
+    )
+  ).toBe(true)
 })
 
 test('homepage displays the uploaded logo and banner images', async ({ page }) => {
