@@ -17,7 +17,7 @@ const orderSchema = z.object({
   address: z.string().trim().min(10).max(500),
   district: z.string().trim().min(2).max(100),
   notes: z.string().trim().max(1000).optional().nullable(),
-  paymentOption: z.string().min(1),
+  paymentOption: z.literal('CASH_ON_DELIVERY'),
   items: z.array(orderItemSchema).min(1).max(50),
 })
 
@@ -26,16 +26,8 @@ export async function POST(request: Request) {
     const body = await request.json()
     const validated = orderSchema.parse(body)
 
-    // Get payment settings
+    // Delivery fees are configurable; checkout only accepts cash on delivery.
     const paymentSettings = await getPaymentSettings()
-    const paymentOption = paymentSettings.options[validated.paymentOption as keyof typeof paymentSettings.options]
-
-    if (!paymentOption || !paymentOption.enabled) {
-      return NextResponse.json(
-        { error: 'Invalid or disabled payment option' },
-        { status: 400 }
-      )
-    }
 
     // Verify products and calculate totals
     const quantitiesByProduct = new Map<string, number>()
@@ -84,7 +76,7 @@ export async function POST(request: Request) {
     const deliveryFeeBDT = calculateDistrictDeliveryFee(validated.district, paymentSettings.deliveryFee)
 
     const totalBDT = subtotalBDT + deliveryFeeBDT
-    const { amountDueNow, amountDueLater } = calculatePaymentAmounts(totalBDT, paymentOption.depositPercent)
+    const { amountDueNow, amountDueLater } = calculatePaymentAmounts(totalBDT, 0)
     const amountDueNowBDT = amountDueNow
     const amountDueLaterBDT = amountDueLater
 
@@ -114,7 +106,7 @@ export async function POST(request: Request) {
         subtotalBDT,
         deliveryFeeBDT,
         totalBDT,
-        paymentOption: validated.paymentOption,
+        paymentOption: 'CASH_ON_DELIVERY',
         amountDueNowBDT,
         amountDueLaterBDT,
         items: {

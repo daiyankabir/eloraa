@@ -53,7 +53,7 @@ const product = {
 function createRequest(
   items: Array<{ productId: string; quantity: number }>,
   district = 'Dhaka',
-  paymentOption = 'FULL_PAYMENT'
+  paymentOption = 'CASH_ON_DELIVERY'
 ) {
   return new Request('http://localhost/api/orders', {
     method: 'POST',
@@ -81,7 +81,7 @@ describe('order creation', () => {
     } as never)
   })
 
-  it('creates an order for a published product without a batch relation', async () => {
+  it('creates an order for a published product with cash on delivery', async () => {
     const response = await POST(createRequest([{ productId: product.id, quantity: 1 }]))
 
     expect(response.status).toBe(201)
@@ -94,9 +94,12 @@ describe('order creation', () => {
     expect(createArgs.include).toEqual({ items: true })
     expect(createArgs.data.deliveryFeeBDT).toBe(60)
     expect(createArgs.data.totalBDT).toBe(910)
+    expect(createArgs.data.paymentOption).toBe('CASH_ON_DELIVERY')
+    expect(createArgs.data.amountDueNowBDT).toBe(0)
+    expect(createArgs.data.amountDueLaterBDT).toBe(910)
   })
 
-  it('charges the outside-Dhaka fee and supports cash on delivery', async () => {
+  it('charges the outside-Dhaka fee for cash on delivery', async () => {
     const response = await POST(createRequest([{ productId: product.id, quantity: 1 }], 'Sylhet', 'CASH_ON_DELIVERY'))
 
     expect(response.status).toBe(201)
@@ -106,6 +109,13 @@ describe('order creation', () => {
     expect(createArgs.data.paymentOption).toBe('CASH_ON_DELIVERY')
     expect(createArgs.data.amountDueNowBDT).toBe(0)
     expect(createArgs.data.amountDueLaterBDT).toBe(970)
+  })
+
+  it('rejects other payment methods', async () => {
+    const response = await POST(createRequest([{ productId: product.id, quantity: 1 }], 'Dhaka', 'FULL_PAYMENT'))
+
+    expect(response.status).toBe(400)
+    expect(prisma.order.create).not.toHaveBeenCalled()
   })
 
   it('enforces the per-product limit after combining duplicate cart lines', async () => {

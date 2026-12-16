@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,13 +13,28 @@ interface OrderConfirmationPageProps {
 }
 
 export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProps) {
-  const searchParams = useSearchParams()
   const [order, setOrder] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
 
   const fetchOrder = useCallback(async () => {
     try {
+      await Promise.resolve()
+      const cachedOrder = sessionStorage.getItem('eloraa-order-confirmation')
+      if (cachedOrder) {
+        try {
+          const orderData = JSON.parse(cachedOrder)
+          if (orderData.orderNumber === orderNumber) {
+            setOrder(orderData)
+            setLoading(false)
+            return
+          }
+        } catch (error) {
+          console.error('Failed to read cached order confirmation:', error)
+          sessionStorage.removeItem('eloraa-order-confirmation')
+        }
+      }
+
       const res = await fetch(`/api/orders/${orderNumber}`)
       if (res.ok) {
         const data = await res.json()
@@ -34,7 +48,10 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
   }, [orderNumber])
 
   useEffect(() => {
-    void fetchOrder()
+    const timer = window.setTimeout(() => {
+      void fetchOrder()
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [fetchOrder])
 
   const copyOrderNumber = () => {
@@ -44,27 +61,26 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
   }
 
   const getPaymentInstructions = (order: any) => {
-    const paymentOption = order.paymentOption
     const amountDueNow = order.amountDueNowBDT
     const total = order.totalBDT
 
-    if (paymentOption === 'FULL_PAYMENT') {
+    if (order.paymentOption === 'FULL_PAYMENT') {
       return `Pay the full amount of ${formatBDT(total)} now via bKash/Nagad.`
-    } else if (paymentOption === 'HALF_PAYMENT') {
+    }
+    if (order.paymentOption === 'HALF_PAYMENT') {
       return `Pay 50% (${formatBDT(amountDueNow)}) now via bKash/Nagad. Remaining 50% (${formatBDT(total - amountDueNow)}) before delivery.`
-    } else if (paymentOption === 'TWENTY_PERCENT') {
+    }
+    if (order.paymentOption === 'TWENTY_PERCENT') {
       return `Pay 20% (${formatBDT(amountDueNow)}) now via bKash/Nagad. Remaining 80% (${formatBDT(total - amountDueNow)}) before delivery.`
-    } else if (paymentOption === 'CASH_ON_DELIVERY') {
-      return `No payment needed now. Pay the full amount of ${formatBDT(total)} via cash on delivery.`
     }
     return 'Payment instructions will be sent via SMS/email.'
   }
 
   const paymentOptionLabels: Record<string, string> = {
-    FULL_PAYMENT: 'Full Payment (100% now)',
-    HALF_PAYMENT: 'Half Payment (50% now, 50% before delivery)',
-    TWENTY_PERCENT: '20% Now, 80% Before Delivery',
-    CASH_ON_DELIVERY: 'Cash on Delivery (0% now)',
+    FULL_PAYMENT: 'Full Payment',
+    HALF_PAYMENT: 'Half Payment',
+    TWENTY_PERCENT: '20% Upfront',
+    CASH_ON_DELIVERY: 'Cash on Delivery',
   }
 
   const statusColors: Record<string, string> = {
@@ -125,8 +141,8 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
           <div className="mb-4 inline-flex h-20 w-20 items-center justify-center rounded-full bg-green-100 dark:bg-green-950">
             <CheckCircle className="h-10 w-10 text-green-700 dark:text-green-300" />
           </div>
-          <h1 className="mb-2 font-display text-2xl font-semibold lg:text-3xl">Order confirmed</h1>
-          <p className="text-muted-foreground">Thank you for your order. We'll process it shortly.</p>
+          <h1 className="mb-2 font-display text-2xl font-semibold lg:text-3xl">Thank you for your order!</h1>
+          <p className="text-muted-foreground">Your order has been placed and we’ll process it shortly.</p>
         </div>
 
         {/* Order Number */}
@@ -173,23 +189,41 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
         </div>
 
         {/* Payment Instructions */}
-        <Card className="mb-6 border-yellow-200 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950/40">
+        <Card className={cn(
+          'mb-6',
+          order.paymentOption === 'CASH_ON_DELIVERY'
+            ? 'border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/40'
+            : 'border-yellow-200 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950/40'
+        )}>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-yellow-950 dark:text-yellow-100">
+            <CardTitle className={cn(
+              'flex items-center gap-2',
+              order.paymentOption === 'CASH_ON_DELIVERY'
+                ? 'text-green-950 dark:text-green-100'
+                : 'text-yellow-950 dark:text-yellow-100'
+            )}>
               <CreditCard className="w-5 h-5" />
-              Payment Instructions
+              {order.paymentOption === 'CASH_ON_DELIVERY' ? 'Cash on Delivery' : 'Payment Instructions'}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="mb-4 text-yellow-950 dark:text-yellow-100">{getPaymentInstructions(order)}</p>
-            <div className="space-y-2 text-sm text-yellow-950 dark:text-yellow-100">
-              <p><strong>bKash/Nagad Number:</strong> {order.bkashNumber || 'Check your SMS/email'}</p>
-              <p><strong>Amount Due Now:</strong> {formatBDT(order.amountDueNowBDT)}</p>
-              <p><strong>Reference:</strong> {order.orderNumber}</p>
-            </div>
-            <p className="mt-4 text-xs text-yellow-900 dark:text-yellow-200">
-              After payment, enter the sender number and transaction ID (TrxID) on the payment verification page.
-            </p>
+            {order.paymentOption === 'CASH_ON_DELIVERY' ? (
+              <p className="text-green-950 dark:text-green-100">
+                Please pay the full amount of <strong>{formatBDT(order.totalBDT)}</strong> directly to the delivery person when your order arrives.
+              </p>
+            ) : (
+              <>
+                <p className="mb-4 text-yellow-950 dark:text-yellow-100">{getPaymentInstructions(order)}</p>
+                <div className="space-y-2 text-sm text-yellow-950 dark:text-yellow-100">
+                  <p><strong>bKash/Nagad Number:</strong> {order.bkashNumber || 'Check your SMS/email'}</p>
+                  <p><strong>Amount Due Now:</strong> {formatBDT(order.amountDueNowBDT)}</p>
+                  <p><strong>Reference:</strong> {order.orderNumber}</p>
+                </div>
+                <p className="mt-4 text-xs text-yellow-900 dark:text-yellow-200">
+                  After payment, enter the sender number and transaction ID (TrxID) on the payment verification page.
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -227,19 +261,32 @@ export function OrderConfirmationPage({ orderNumber }: OrderConfirmationPageProp
                 <span className="text-muted-foreground">Delivery Fee</span>
                 <span>{formatBDT(order.deliveryFeeBDT)}</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Payment Method</span>
+                <span>{paymentOptionLabels[order.paymentOption] || order.paymentOption}</span>
+              </div>
               <div className="flex justify-between font-medium border-t pt-2">
                 <span>Total</span>
                 <span>{formatBDT(order.totalBDT)}</span>
               </div>
-              <div className="flex justify-between text-sm text-green-700 dark:text-green-300">
-                <span>Amount Due Now</span>
-                <span>{formatBDT(order.amountDueNowBDT)}</span>
-              </div>
-              {order.amountDueLaterBDT > 0 && (
-                <div className="flex justify-between text-sm text-orange-700 dark:text-orange-300">
-                  <span>Due Before Delivery</span>
-                  <span>{formatBDT(order.amountDueLaterBDT)}</span>
+              {order.paymentOption === 'CASH_ON_DELIVERY' ? (
+                <div className="flex justify-between text-sm text-green-700 dark:text-green-300">
+                  <span>Pay to delivery person</span>
+                  <span>{formatBDT(order.totalBDT)}</span>
                 </div>
+              ) : (
+                <>
+                  <div className="flex justify-between text-sm text-green-700 dark:text-green-300">
+                    <span>Amount Due Now</span>
+                    <span>{formatBDT(order.amountDueNowBDT)}</span>
+                  </div>
+                  {order.amountDueLaterBDT > 0 && (
+                    <div className="flex justify-between text-sm text-orange-700 dark:text-orange-300">
+                      <span>Due Before Delivery</span>
+                      <span>{formatBDT(order.amountDueLaterBDT)}</span>
+                    </div>
+                  )}
+                </>
               )}
             </CardContent>
           </Card>

@@ -237,10 +237,10 @@ async function main() {
           outsideDhakaAmount: 120,
         },
         options: {
-          FULL_PAYMENT: { label: 'Full Payment (100% now)', enabled: true, depositPercent: 100 },
+          FULL_PAYMENT: { label: 'Full Payment (100% now)', enabled: false, depositPercent: 100 },
           HALF_PAYMENT: { label: 'Half Payment (50% now, 50% before delivery)', enabled: false, depositPercent: 50 },
           TWENTY_PERCENT: { label: '20% Now, 80% Before Delivery', enabled: false, depositPercent: 20 },
-          CASH_ON_DELIVERY: { label: 'Cash on Delivery (0% now)', enabled: true, depositPercent: 0 },
+          CASH_ON_DELIVERY: { label: 'Cash on Delivery (pay on delivery)', enabled: true, depositPercent: 0 },
         },
         onlinePaymentEnabled: false,
       },

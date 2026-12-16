@@ -3,17 +3,15 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, useWatch, Controller } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { AlertCircle, Loader2, CreditCard, Truck, CheckCircle } from 'lucide-react'
+import { Loader2, CreditCard, Truck, CheckCircle } from 'lucide-react'
 import { useCart } from '@/hooks/use-cart'
 import {
   calculateDistrictDeliveryFee,
@@ -21,7 +19,6 @@ import {
   formatBDT,
   validateBangladeshPhone,
 } from '@/lib/utils'
-import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
 const checkoutSchema = z.object({
@@ -31,7 +28,7 @@ const checkoutSchema = z.object({
   address: z.string().min(10, 'Full address is required'),
   district: z.string().min(2, 'District is required'),
   notes: z.string().optional(),
-  paymentOption: z.string().min(1, 'Select a payment option'),
+  paymentOption: z.literal('CASH_ON_DELIVERY'),
 })
 
 type CheckoutFormData = z.infer<typeof checkoutSchema>
@@ -63,33 +60,37 @@ export default function CheckoutPage() {
       address: '',
       district: '',
       notes: '',
-      paymentOption: '',
+      paymentOption: 'CASH_ON_DELIVERY',
     },
   })
 
   const subtotal = getSubtotal()
   const itemCount = getItemCount()
-  const selectedDistrict = form.watch('district')
+  const selectedDistrict = useWatch({ control: form.control, name: 'district' })
   const deliveryFees = paymentSettings?.deliveryFee ?? DEFAULT_DELIVERY_FEES
   const deliveryFee = selectedDistrict
     ? calculateDistrictDeliveryFee(selectedDistrict, deliveryFees)
     : 0
 
   useEffect(() => {
-    fetchPaymentSettings()
-  }, [])
-
-  const fetchPaymentSettings = async () => {
-    try {
-      const res = await fetch('/api/settings/payment')
-      if (res.ok) {
-        const data = await res.json()
-        setPaymentSettings(data)
+    let active = true
+    const loadPaymentSettings = async () => {
+      try {
+        const res = await fetch('/api/settings/payment')
+        if (res.ok) {
+          const data = await res.json()
+          if (active) setPaymentSettings(data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch payment settings:', error)
       }
-    } catch (error) {
-      console.error('Failed to fetch payment settings:', error)
     }
-  }
+
+    void loadPaymentSettings()
+    return () => {
+      active = false
+    }
+  }, [])
 
   const total = subtotal + deliveryFee
 
@@ -122,6 +123,11 @@ export default function CheckoutPage() {
       }
 
       const order = await res.json()
+      try {
+        sessionStorage.setItem('eloraa-order-confirmation', JSON.stringify(order))
+      } catch (error) {
+        console.error('Failed to cache order confirmation:', error)
+      }
       clearCart()
       router.push(`/order/${order.orderNumber}`)
     } catch (error) {
@@ -149,12 +155,6 @@ export default function CheckoutPage() {
       </div>
     )
   }
-
-  const enabledPaymentOptions = paymentSettings?.options
-    ? (Object.entries(paymentSettings.options) as [string, any][])
-        .filter(([_, opt]) => opt.enabled)
-        .map(([key, opt]) => ({ key, ...opt }))
-    : []
 
   return (
     <div className="min-h-screen bg-muted/30 py-8 px-4">
@@ -280,50 +280,17 @@ export default function CheckoutPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {enabledPaymentOptions.length === 0 ? (
-                    <p className="text-muted-foreground">No payment options available. Please contact support.</p>
-                  ) : (
-                    <RadioGroup
-                      name="paymentOption"
-                      onValueChange={(value) => form.setValue('paymentOption', value)}
-                      defaultValue={enabledPaymentOptions[0]?.key}
-                      className="space-y-3"
-                    >
-                      {enabledPaymentOptions.map((option) => {
-                        const depositAmount = Math.round(total * (option.depositPercent / 100))
-                        const remainingAmount = total - depositAmount
-                        return (
-                          <div
-                            key={option.key}
-                            className={cn(
-                              'relative rounded-lg border p-4 transition-[border-color,background-color,box-shadow]',
-                              form.watch('paymentOption') === option.key
-                                ? 'border-primary bg-primary/5'
-                                : 'border-border hover:border-primary/50'
-                            )}
-                          >
-                            <RadioGroupItem value={option.key} className="sr-only" />
-                            <div className="flex items-start justify-between gap-4">
-                              <div className="flex-1">
-                                <Label htmlFor={option.key} className="font-medium cursor-pointer">
-                                  {option.label}
-                                </Label>
-                                <div className="text-sm text-muted-foreground mt-1">
-                                  Deposit: {option.depositPercent}% ({formatBDT(depositAmount)})
-                                  {option.depositPercent < 100 && (
-                                    <span className="ml-2">• Remaining: {formatBDT(remainingAmount)} before delivery</span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </RadioGroup>
-                  )}
-                  {errors.paymentOption && (
-                    <p className="text-sm text-destructive mt-2" role="alert">{errors.paymentOption}</p>
-                  )}
+                  <div className="rounded-lg border border-primary bg-primary/5 p-4">
+                    <div className="flex items-start gap-3">
+                      <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                      <div>
+                        <p className="font-medium">Cash on Delivery</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Pay the full order amount to the delivery person when your order arrives.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
