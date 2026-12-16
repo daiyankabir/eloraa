@@ -91,6 +91,7 @@ model Product {
   weightGrams       Int?
   expiryNote        String?
   status            ProductStatus  @default(DRAFT)
+  isFeatured        Boolean        @default(false)
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
   images            ProductImage[]
@@ -99,6 +100,7 @@ model Product {
   @@index([slug])
   @@index([categoryId])
   @@index([status])
+  @@index([isFeatured, status])
 }
 
 model ProductImage {

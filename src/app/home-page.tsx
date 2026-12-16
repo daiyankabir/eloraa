@@ -18,11 +18,21 @@ async function safeQuery<T>(query: () => Promise<T>, fallback: T): Promise<T> {
 
 async function getFeaturedProducts() {
   return safeQuery(async () => {
-    return prisma.product.findMany({
+    const featuredProducts = await prisma.product.findMany({
       where: {
         status: { in: ['PUBLISHED', 'UNAVAILABLE'] },
+        isFeatured: true,
       },
       include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
+      orderBy: { createdAt: 'desc' },
+    })
+
+    if (featuredProducts.length > 0) return featuredProducts
+
+    return prisma.product.findMany({
+      where: { status: { in: ['PUBLISHED', 'UNAVAILABLE'] } },
+      include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
+      orderBy: { createdAt: 'desc' },
       take: 8,
     })
   }, [])

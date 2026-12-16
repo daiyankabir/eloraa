@@ -15,6 +15,7 @@ const productSchema = z.object({
   weightGrams: z.number().int().min(0).optional().nullable(),
   expiryNote: z.string().optional().nullable(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'UNAVAILABLE', 'ARCHIVED']),
+  isFeatured: z.boolean().optional(),
   images: z.array(z.object({
     url: z.string().url(),
     sortOrder: z.number().int().min(0),
@@ -76,21 +77,31 @@ export async function PUT(
     }
 
     // Update product
-    const product = await prisma.product.update({
-      where: { id },
-      data: {
-        name: validated.name,
-        slug: validated.slug,
-        description: validated.description,
-        brand: validated.brand,
-        categoryId: validated.categoryId,
-        priceBDT: validated.priceBDT,
-        compareAtPriceBDT: validated.compareAtPriceBDT,
-        weightGrams: validated.weightGrams,
-        expiryNote: validated.expiryNote,
-        status: validated.status,
-      },
-      include: { images: true, category: true },
+    const product = await prisma.$transaction(async (transaction) => {
+      if (validated.isFeatured) {
+        await transaction.product.updateMany({
+          where: { isFeatured: true, id: { not: id } },
+          data: { isFeatured: false },
+        })
+      }
+
+      return transaction.product.update({
+        where: { id },
+        data: {
+          name: validated.name,
+          slug: validated.slug,
+          description: validated.description,
+          brand: validated.brand,
+          categoryId: validated.categoryId,
+          priceBDT: validated.priceBDT,
+          compareAtPriceBDT: validated.compareAtPriceBDT,
+          weightGrams: validated.weightGrams,
+          expiryNote: validated.expiryNote,
+          status: validated.status,
+          isFeatured: validated.isFeatured,
+        },
+        include: { images: true, category: true },
+      })
     })
 
     // Handle images if provided
@@ -116,6 +127,7 @@ export async function PUT(
       include: { images: { orderBy: { sortOrder: 'asc' } }, category: true },
     })
 
+    revalidatePath('/', 'layout')
     return NextResponse.json(updated)
   } catch (error) {
     if (error instanceof z.ZodError) {

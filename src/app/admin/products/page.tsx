@@ -142,7 +142,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                   )}
                 </TableCell>
                 <TableCell>
-                  <div className="font-medium">{product.name}</div>
+                  <div className="flex items-center gap-2 font-medium">
+                    {product.name}
+                    {product.isFeatured && (
+                      <Badge className="bg-primary/10 text-primary hover:bg-primary/10">Featured</Badge>
+                    )}
+                  </div>
                   <div className="text-xs text-muted-foreground">{product.slug}</div>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{product.category.name}</TableCell>

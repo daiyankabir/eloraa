@@ -24,123 +24,139 @@ async function main() {
   console.log('✅ Admin user created:', admin.email)
 
   // 2. Create categories
-  const categories = await Promise.all([
-    prisma.category.upsert({
-      where: { slug: 'cleansers' },
-      update: {},
-      create: { name: 'Cleansers', slug: 'cleansers' },
-    }),
-    prisma.category.upsert({
-      where: { slug: 'moisturizers' },
-      update: {},
-      create: { name: 'Moisturizers', slug: 'moisturizers' },
-    }),
-    prisma.category.upsert({
-      where: { slug: 'sunscreen' },
-      update: {},
-      create: { name: 'Sunscreen', slug: 'sunscreen' },
-    }),
-  ])
-  console.log('✅ Categories created')
-
-  // 3. Create sample products with placeholder images
-  const placeholderImages = [
-    'https://res.cloudinary.com/demo/image/upload/v1/products/cleanser-1.jpg',
-    'https://res.cloudinary.com/demo/image/upload/v1/products/cleanser-2.jpg',
-    'https://res.cloudinary.com/demo/image/upload/v1/products/moisturizer-1.jpg',
-    'https://res.cloudinary.com/demo/image/upload/v1/products/moisturizer-2.jpg',
-    'https://res.cloudinary.com/demo/image/upload/v1/products/sunscreen-1.jpg',
-    'https://res.cloudinary.com/demo/image/upload/v1/products/sunscreen-2.jpg',
+  const categoryRecords = [
+    { name: 'Cleansers', slug: 'cleansers' },
+    { name: 'Moisturizers', slug: 'moisturizers' },
+    { name: 'Serums & Treatments', slug: 'serums-treatments' },
+    { name: 'Sunscreen', slug: 'sunscreen' },
+    { name: 'Lip Care', slug: 'lip-care' },
+    { name: 'Body Care', slug: 'body-care' },
+    { name: 'Masks', slug: 'masks' },
+    { name: 'Micellar Water', slug: 'micellar-water' },
   ]
+
+  const categories = await Promise.all(
+    categoryRecords.map((category) =>
+      prisma.category.upsert({
+        where: { slug: category.slug },
+        update: { name: category.name },
+        create: category,
+      })
+    )
+  )
+  const categoriesBySlug = Object.fromEntries(categories.map((category) => [category.slug, category]))
+
+  console.log('✅ Categories created')
 
   const productsData = [
     {
-      name: 'Balea Med Ultra Sensitive Wash Gel',
-      slug: 'balea-med-ultra-sensitive-wash-gel',
-      description: 'Gentle cleansing gel for sensitive skin. Free from fragrance, colorants, and preservatives. Dermatologically tested.',
+      name: 'Balea Vitamin C Serum (30ml)',
+      slug: 'balea-vitamin-c-serum-30ml',
+      description: 'A brightening daily serum that evens out skin tone, boosts natural radiance, and helps protect skin against tired, dull looks.',
       brand: 'Balea',
-      categoryId: categories[0].id,
-      priceBDT: 850,
-      compareAtPriceBDT: 950,
-      weightGrams: 150,
-      expiryNote: '12 months after opening',
-      status: ProductStatus.PUBLISHED,
-    },
-    {
-      name: 'Balea Med Ultra Sensitive Face Cream',
-      slug: 'balea-med-ultra-sensitive-face-cream',
-      description: 'Fragrance-free face cream for sensitive and allergy-prone skin. With panthenol and glycerin.',
-      brand: 'Balea',
-      categoryId: categories[1].id,
+      categoryId: categoriesBySlug['serums-treatments'].id,
       priceBDT: 1200,
-      compareAtPriceBDT: 1350,
-      weightGrams: 50,
-      expiryNote: '12 months after opening',
+      compareAtPriceBDT: 1500,
+      weightGrams: 30,
       status: ProductStatus.PUBLISHED,
     },
     {
-      name: 'Balea Beauty Effect Power C Vitamin Cream',
-      slug: 'balea-beauty-effect-power-c-vitamin-cream',
-      description: 'Vitamin C day cream for a radiant complexion. With SPF 15. Reduces pigment spots.',
+      name: 'Balea Zink Cream (50ml)',
+      slug: 'balea-zink-cream-50ml',
+      description: 'A soothing and protective cream with zinc that helps calm irritated skin, dry patches, and blemishes.',
       brand: 'Balea',
-      categoryId: categories[1].id,
-      priceBDT: 1450,
+      categoryId: categoriesBySlug.moisturizers.id,
+      priceBDT: 700,
+      compareAtPriceBDT: 800,
+      weightGrams: 50,
+      status: ProductStatus.PUBLISHED,
+    },
+    {
+      name: 'Balea Pump and Glow Serum (30ml)',
+      slug: 'balea-pump-and-glow-serum-30ml',
+      description: 'A hydrating facial serum with hyaluronic acid and niacinamide that refreshes tired skin, smooths fine lines, and gives a healthy glow.',
+      brand: 'Balea',
+      categoryId: categoriesBySlug['serums-treatments'].id,
+      priceBDT: 1400,
       compareAtPriceBDT: 1600,
-      weightGrams: 50,
-      expiryNote: '6 months after opening',
+      weightGrams: 30,
       status: ProductStatus.PUBLISHED,
     },
     {
-      name: 'Balea Med Sun Cream SPF 50+',
-      slug: 'balea-med-sun-cream-spf-50',
-      description: 'High protection sun cream for sensitive skin. Water resistant. Free from fragrance and octocrylene.',
+      name: 'Balea Sensitive Lip Balm (2 pack)',
+      slug: 'balea-sensitive-lip-balm-2-pack',
+      description: 'A gentle, fragrance-free lip balm duo that deeply moisturizes and protects dry, chapped lips.',
       brand: 'Balea',
-      categoryId: categories[2].id,
-      priceBDT: 1800,
-      compareAtPriceBDT: 2000,
-      weightGrams: 100,
-      expiryNote: '12 months after opening',
+      categoryId: categoriesBySlug['lip-care'].id,
+      priceBDT: 350,
+      compareAtPriceBDT: 450,
       status: ProductStatus.PUBLISHED,
     },
     {
-      name: 'Balea Aqua Gel Cream',
-      slug: 'balea-aqua-gel-cream',
-      description: 'Lightweight gel cream with hyaluronic acid for intense hydration. Suitable for oily and combination skin.',
+      name: 'Balea Med Face Cream (50ml)',
+      slug: 'balea-med-face-cream-50ml',
+      description: 'A mild, fragrance-free daily moisturizer specially made for sensitive skin to keep it hydrated and calm.',
       brand: 'Balea',
-      categoryId: categories[1].id,
-      priceBDT: 950,
-      weightGrams: 50,
-      expiryNote: '12 months after opening',
-      status: ProductStatus.PUBLISHED,
-    },
-    {
-      name: 'Balea Med Cleansing Milk',
-      slug: 'balea-med-cleansing-milk',
-      description: 'Mild cleansing milk for dry and sensitive skin. With almond oil and panthenol.',
-      brand: 'Balea',
-      categoryId: categories[0].id,
+      categoryId: categoriesBySlug.moisturizers.id,
       priceBDT: 750,
       compareAtPriceBDT: 850,
-      weightGrams: 200,
-      expiryNote: '12 months after opening',
-      status: ProductStatus.DRAFT,
+      weightGrams: 50,
+      status: ProductStatus.PUBLISHED,
     },
+    {
+      name: 'Balea Skin Barrier Repair Cream (50ml)',
+      slug: 'balea-skin-barrier-repair-cream-50ml',
+      description: 'A rich, fragrance-free cream with ceramides and panthenol that strengthens the skin’s natural barrier and locks in moisture.',
+      brand: 'Balea',
+      categoryId: categoriesBySlug.moisturizers.id,
+      priceBDT: 1200,
+      compareAtPriceBDT: 1400,
+      weightGrams: 50,
+      status: ProductStatus.PUBLISHED,
+    },
+    { name: 'Balea Akut Cream (50ml)', slug: 'balea-akut-cream-50ml', description: 'An intensive rescue cream with 7% urea and panthenol that gives immediate moisture and relief to very dry, tight, or irritated skin.', brand: 'Balea', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 1350, compareAtPriceBDT: 1500, weightGrams: 50, status: ProductStatus.PUBLISHED },
+    { name: 'Balea Body Cream (500ml)', slug: 'balea-body-cream-500ml', description: 'A rich, nourishing all-over body cream that absorbs well to leave dry skin feeling soft and smooth all day.', brand: 'Balea', categoryId: categoriesBySlug['body-care'].id, priceBDT: 1599, compareAtPriceBDT: 1800, weightGrams: 500, status: ProductStatus.PUBLISHED },
+    { name: 'Balea Facewash (150ml)', slug: 'balea-facewash-150ml', description: 'A gentle daily facial cleanser that removes dirt, oil, and makeup without drying out the skin.', brand: 'Balea', categoryId: categoriesBySlug.cleansers.id, priceBDT: 800, compareAtPriceBDT: 950, weightGrams: 150, status: ProductStatus.PUBLISHED },
+    { name: 'Balea Korean Sunscreen', slug: 'balea-korean-sunscreen', description: 'An ultra-lightweight SPF 50 face fluid inspired by Korean skincare that protects against UV rays while hydrating with hyaluronic acid and rice ferment.', brand: 'Balea', categoryId: categoriesBySlug.sunscreen.id, priceBDT: 1400, compareAtPriceBDT: 1700, status: ProductStatus.PUBLISHED },
+    { name: 'CeraVe Cleanser (473ml)', slug: 'cerave-cleanser-473ml', description: 'A gentle, non-irritating daily face and body wash with ceramides that removes dirt and oil while protecting the skin’s natural moisture barrier.', brand: 'CeraVe', categoryId: categoriesBySlug.cleansers.id, priceBDT: 3000, compareAtPriceBDT: 3650, weightGrams: 473, status: ProductStatus.PUBLISHED },
+    { name: 'CeraVe Cleanser (236ml)', slug: 'cerave-cleanser-236ml', description: 'A gentle, non-irritating daily face and body wash with ceramides that removes dirt and oil while protecting the skin’s natural moisture barrier.', brand: 'CeraVe', categoryId: categoriesBySlug.cleansers.id, priceBDT: 2250, compareAtPriceBDT: 2700, weightGrams: 236, status: ProductStatus.PUBLISHED },
+    { name: 'CeraVe Lotion (473ml)', slug: 'cerave-lotion-473ml', description: 'A lightweight, oil-free daily moisturizer for face and body that provides 24-hour hydration without clogging pores.', brand: 'CeraVe', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 3500, compareAtPriceBDT: 3850, weightGrams: 473, status: ProductStatus.PUBLISHED },
+    { name: 'CeraVe Lotion (236ml)', slug: 'cerave-lotion-236ml', description: 'A lightweight, oil-free daily moisturizer for face and body that provides 24-hour hydration without clogging pores.', brand: 'CeraVe', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 2250, compareAtPriceBDT: 2700, weightGrams: 236, status: ProductStatus.PUBLISHED },
+    { name: 'CeraVe Cream (340g)', slug: 'cerave-cream-340g', description: 'A rich, non-greasy moisturizing cream with three essential ceramides and hyaluronic acid that deeply hydrates and restores dry to very dry skin.', brand: 'CeraVe', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 3000, compareAtPriceBDT: 3600, weightGrams: 340, status: ProductStatus.PUBLISHED },
+    { name: 'CeraVe Cream (454ml)', slug: 'cerave-cream-454ml', description: 'A rich, non-greasy moisturizing cream with three essential ceramides and hyaluronic acid that deeply hydrates and restores dry to very dry skin.', brand: 'CeraVe', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 3999, compareAtPriceBDT: 4499, weightGrams: 454, status: ProductStatus.PUBLISHED },
+    { name: 'CeraVe 50ml', slug: 'cerave-50ml', description: 'A rich, non-greasy moisturizing cream with three essential ceramides and hyaluronic acid that deeply hydrates and restores dry to very dry skin.', brand: 'CeraVe', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 1199, compareAtPriceBDT: 1399, weightGrams: 50, status: ProductStatus.PUBLISHED },
+    { name: 'Nivea Soft Cream (200ml)', slug: 'nivea-soft-cream-200ml', description: 'A light, refreshing moisturizing cream enriched with Vitamin E and jojoba oil that absorbs quickly for soft, supple skin.', brand: 'Nivea', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 850, compareAtPriceBDT: 980, weightGrams: 200, status: ProductStatus.PUBLISHED },
+    { name: 'Nivea Soft Cream (100ml)', slug: 'nivea-soft-cream-100ml', description: 'A light, refreshing moisturizing cream enriched with Vitamin E and jojoba oil that absorbs quickly for soft, supple skin.', brand: 'Nivea', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 650, compareAtPriceBDT: 750, weightGrams: 100, status: ProductStatus.PUBLISHED },
+    { name: 'Nivea Cocoa Cream (400ml)', slug: 'nivea-cocoa-cream-400ml', description: 'A deeply nourishing body cream infused with cocoa butter and Vitamin E that gives long-lasting moisture and a warm, pleasant scent.', brand: 'Nivea', categoryId: categoriesBySlug['body-care'].id, priceBDT: 1950, compareAtPriceBDT: 2200, weightGrams: 400, status: ProductStatus.PUBLISHED },
+    { name: 'Garnier Micellar Water (400ml)', slug: 'garnier-micellar-water-400ml', description: 'An all-in-one gentle cleansing water that lifts away makeup, dirt, and excess oil with no harsh rubbing or rinsing needed.', brand: 'Garnier', categoryId: categoriesBySlug['micellar-water'].id, priceBDT: 1750, compareAtPriceBDT: 2000, weightGrams: 400, status: ProductStatus.PUBLISHED },
+    { name: 'Garnier Micellar Water (100ml)', slug: 'garnier-micellar-water-100ml', description: 'An all-in-one gentle cleansing water that lifts away makeup, dirt, and excess oil with no harsh rubbing or rinsing needed.', brand: 'Garnier', categoryId: categoriesBySlug['micellar-water'].id, priceBDT: 650, compareAtPriceBDT: 800, weightGrams: 100, status: ProductStatus.PUBLISHED },
+    { name: 'The Ordinary Niacinamide (30ml)', slug: 'the-ordinary-niacinamide-30ml', description: 'A lightweight water-based serum that helps reduce blemishes, control excess oil, minimize pores, and brighten uneven skin tone.', brand: 'The Ordinary', categoryId: categoriesBySlug['serums-treatments'].id, priceBDT: 1400, compareAtPriceBDT: 1650, weightGrams: 30, status: ProductStatus.PUBLISHED },
+    { name: 'The Ordinary Niacinamide (60ml)', slug: 'the-ordinary-niacinamide-60ml', description: 'A lightweight water-based serum that helps reduce blemishes, control excess oil, minimize pores, and brighten uneven skin tone.', brand: 'The Ordinary', categoryId: categoriesBySlug['serums-treatments'].id, priceBDT: 2100, compareAtPriceBDT: 2650, weightGrams: 60, status: ProductStatus.PUBLISHED },
+    { name: 'The Ordinary Glycolic Acid (100ml)', slug: 'the-ordinary-glycolic-acid-100ml', description: 'A gentle exfoliating toner that clears away dead skin cells to smooth rough texture, unclog pores, and boost skin radiance.', brand: 'The Ordinary', categoryId: categoriesBySlug['serums-treatments'].id, priceBDT: 1850, compareAtPriceBDT: 2000, weightGrams: 100, status: ProductStatus.PUBLISHED },
+    { name: 'The Ordinary Glycolic Acid (240ml)', slug: 'the-ordinary-glycolic-acid-240ml', description: 'A gentle exfoliating toner that clears away dead skin cells to smooth rough texture, unclog pores, and boost skin radiance.', brand: 'The Ordinary', categoryId: categoriesBySlug['serums-treatments'].id, priceBDT: 2002, weightGrams: 240, status: ProductStatus.PUBLISHED },
+    { name: 'The Ordinary Salicylic Acid (30ml)', slug: 'the-ordinary-salicylic-acid-30ml', description: 'A targeted blemish-fighting serum that unclogs pores, clears dead skin, and helps prevent breakouts for clearer-looking skin.', brand: 'The Ordinary', categoryId: categoriesBySlug['serums-treatments'].id, priceBDT: 1700, compareAtPriceBDT: 1950, weightGrams: 30, status: ProductStatus.PUBLISHED },
+    { name: 'Vaseline Cocoa Therapy (7g)', slug: 'vaseline-cocoa-therapy-7g', description: 'A pocket-sized lip balm made with Vaseline jelly and cocoa butter to heal and soften dry, dull lips with a light cocoa scent.', brand: 'Vaseline', categoryId: categoriesBySlug['lip-care'].id, priceBDT: 500, compareAtPriceBDT: 700, weightGrams: 7, status: ProductStatus.PUBLISHED },
+    { name: 'Vaseline Original (100ml)', slug: 'vaseline-original-100ml', description: 'Pure, triple-purified petroleum jelly that locks in moisture to protect and heal dry, cracked, or chafed skin anywhere on the body.', brand: 'Vaseline', categoryId: categoriesBySlug['body-care'].id, priceBDT: 600, compareAtPriceBDT: 700, weightGrams: 100, status: ProductStatus.PUBLISHED },
+    { name: 'Glass Skin Collagen Mask', slug: 'glass-skin-collagen-mask', description: 'A hydrating hydrogel sheet mask packed with collagen, niacinamide, and ceramides that plumps and smooths the skin for a dewy, glass-skin glow.', brand: 'Other', categoryId: categoriesBySlug.masks.id, priceBDT: 450, compareAtPriceBDT: 600, status: ProductStatus.PUBLISHED },
+    { name: 'Labello Rose (4.8g)', slug: 'labello-rose-4-8g', description: 'A moisturizing everyday lip balm with rose extract and natural oils that keeps lips soft for 24 hours while leaving a subtle rosy shine.', brand: 'Labello', categoryId: categoriesBySlug['lip-care'].id, priceBDT: 499, compareAtPriceBDT: 599, weightGrams: 5, status: ProductStatus.PUBLISHED },
+    { name: 'Mixa Niacinamide', slug: 'mixa-niacinamide', description: 'A nourishing cream with niacinamide and shea butter/glycerin designed to hydrate dry skin, even out skin tone, and reduce dark spots.', brand: 'Mixa', categoryId: categoriesBySlug.moisturizers.id, priceBDT: 2350, compareAtPriceBDT: 2950, status: ProductStatus.PUBLISHED },
+    { name: 'Mixa Niacinamide SPF 50 (Small)', slug: 'mixa-niacinamide-spf-50-small', description: 'A protective daily cream with SPF 50, niacinamide, and Vitamin E that moisturizes dry skin, prevents sun-induced dark spots, and leaves no white residue.', brand: 'Mixa', categoryId: categoriesBySlug.sunscreen.id, priceBDT: 1550, compareAtPriceBDT: 1800, weightGrams: 50, status: ProductStatus.PUBLISHED },
   ]
 
   for (let i = 0; i < productsData.length; i++) {
     const product = await prisma.product.upsert({
       where: { slug: productsData[i].slug },
-      update: {},
-      create: productsData[i],
-    })
-
-    // Add product images
-    await prisma.productImage.create({
-      data: {
-        productId: product.id,
-        url: placeholderImages[i % placeholderImages.length],
-        sortOrder: 0,
+      update: {
+        name: productsData[i].name,
+        description: productsData[i].description,
+        brand: productsData[i].brand,
+        categoryId: productsData[i].categoryId,
+        priceBDT: productsData[i].priceBDT,
+        compareAtPriceBDT: productsData[i].compareAtPriceBDT ?? null,
+        weightGrams: productsData[i].weightGrams ?? null,
+        status: productsData[i].status,
       },
+      create: productsData[i],
     })
   }
   console.log('✅ Products created')

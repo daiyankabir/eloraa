@@ -43,6 +43,7 @@ export default async function EditProductPage({ params }: EditPageProps) {
           weightGrams: product.weightGrams ?? undefined,
           expiryNote: product.expiryNote ?? undefined,
           status: product.status,
+          isFeatured: product.isFeatured,
           images: product.images,
         }}
         categories={categories}

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Upload, X, Image as ImageIcon, Loader2, GripVertical } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { arrayMove } from '@dnd-kit/sortable'
@@ -29,6 +30,7 @@ const productSchema = z.object({
   weightGrams: z.number().int().min(0).optional().nullable(),
   expiryNote: z.string().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'UNAVAILABLE', 'ARCHIVED']),
+  isFeatured: z.boolean(),
 })
 
 type ProductFormData = z.infer<typeof productSchema>
@@ -63,6 +65,7 @@ export function ProductForm({ initialData, categories, isEditing }: ProductFormP
       weightGrams: null,
       expiryNote: '',
       status: 'DRAFT',
+      isFeatured: false,
       ...initialData,
     },
   })
@@ -80,6 +83,7 @@ export function ProductForm({ initialData, categories, isEditing }: ProductFormP
         weightGrams: initialData.weightGrams ?? null,
         expiryNote: initialData.expiryNote || '',
         status: initialData.status || 'DRAFT',
+        isFeatured: initialData.isFeatured ?? false,
       })
     }
   }, [initialData, form])
@@ -353,6 +357,25 @@ export function ProductForm({ initialData, categories, isEditing }: ProductFormP
           <p className="text-xs text-muted-foreground">
             Published products appear in the storefront and can be ordered. Choose Currently unavailable to show the product without purchase controls.
           </p>
+          <Controller
+            name="isFeatured"
+            control={form.control}
+            render={({ field }) => (
+              <label className="flex items-start gap-3 rounded-lg border p-4">
+                <Checkbox
+                  id="isFeatured"
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                />
+                <span>
+                  <span className="block text-sm font-medium">Feature on homepage</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    This will replace the currently featured product.
+                  </span>
+                </span>
+              </label>
+            )}
+          />
         </CardContent>
       </Card>
 
