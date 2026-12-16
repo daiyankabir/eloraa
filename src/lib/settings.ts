@@ -1,5 +1,5 @@
 import prisma from './prisma'
-import { calculateDeliveryFee, calculatePaymentAmounts } from './utils'
+import { calculateDeliveryFee, calculatePaymentAmounts, DEFAULT_DELIVERY_FEES } from './utils'
 
 export type BrandSettings = {
   name: string
@@ -16,9 +16,8 @@ export type PaymentSettings = {
   bkashNumber: string
   nagadNumber: string
   deliveryFee: {
-    type: 'flat' | 'percentage'
-    amount: number
-    freeAbove: number
+    dhakaAmount: number
+    outsideDhakaAmount: number
   }
   options: {
     FULL_PAYMENT: { label: string; enabled: boolean; depositPercent: number }
@@ -51,16 +50,12 @@ const defaultContactSettings: ContactSettings = {
 const defaultPaymentSettings: PaymentSettings = {
   bkashNumber: '01XXXXXXXXX',
   nagadNumber: '01XXXXXXXXX',
-  deliveryFee: {
-    type: 'flat',
-    amount: 120,
-    freeAbove: 3000,
-  },
+  deliveryFee: DEFAULT_DELIVERY_FEES,
   options: {
     FULL_PAYMENT: { label: 'Full Payment (100% now)', enabled: true, depositPercent: 100 },
     HALF_PAYMENT: { label: 'Half Payment (50% now, 50% before delivery)', enabled: false, depositPercent: 50 },
     TWENTY_PERCENT: { label: '20% Now, 80% Before Delivery', enabled: false, depositPercent: 20 },
-    CASH_ON_DELIVERY: { label: 'Cash on Delivery (0% now)', enabled: false, depositPercent: 0 },
+    CASH_ON_DELIVERY: { label: 'Cash on Delivery (0% now)', enabled: true, depositPercent: 0 },
   },
   onlinePaymentEnabled: false,
 }
@@ -122,7 +117,19 @@ export async function getPaymentSettings(): Promise<PaymentSettings> {
   return safeQuery(
     async () => {
       const setting = await prisma.setting.findUnique({ where: { key: 'payment' } })
-      return (setting?.value as PaymentSettings) ?? defaultPaymentSettings
+      const saved = (setting?.value as Partial<PaymentSettings> | null) ?? {}
+      return {
+        ...defaultPaymentSettings,
+        ...saved,
+        deliveryFee: {
+          ...defaultPaymentSettings.deliveryFee,
+          ...saved.deliveryFee,
+        },
+        options: {
+          ...defaultPaymentSettings.options,
+          ...saved.options,
+        },
+      }
     },
     defaultPaymentSettings
   )

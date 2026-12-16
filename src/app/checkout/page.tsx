@@ -15,7 +15,12 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { AlertCircle, Loader2, CreditCard, Truck, CheckCircle } from 'lucide-react'
 import { useCart } from '@/hooks/use-cart'
-import { formatBDT, validateBangladeshPhone } from '@/lib/utils'
+import {
+  calculateDistrictDeliveryFee,
+  DEFAULT_DELIVERY_FEES,
+  formatBDT,
+  validateBangladeshPhone,
+} from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
@@ -46,12 +51,8 @@ export default function CheckoutPage() {
   const router = useRouter()
   const { items, getSubtotal, getItemCount, clearCart } = useCart()
   const [paymentSettings, setPaymentSettings] = useState<any>(null)
-  const [deliveryFee, setDeliveryFee] = useState(0)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
-
-  const subtotal = getSubtotal()
-  const itemCount = getItemCount()
 
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
@@ -66,6 +67,14 @@ export default function CheckoutPage() {
     },
   })
 
+  const subtotal = getSubtotal()
+  const itemCount = getItemCount()
+  const selectedDistrict = form.watch('district')
+  const deliveryFees = paymentSettings?.deliveryFee ?? DEFAULT_DELIVERY_FEES
+  const deliveryFee = selectedDistrict
+    ? calculateDistrictDeliveryFee(selectedDistrict, deliveryFees)
+    : 0
+
   useEffect(() => {
     fetchPaymentSettings()
   }, [])
@@ -76,22 +85,9 @@ export default function CheckoutPage() {
       if (res.ok) {
         const data = await res.json()
         setPaymentSettings(data)
-        calculateDeliveryFee(data)
       }
     } catch (error) {
       console.error('Failed to fetch payment settings:', error)
-    }
-  }
-
-  const calculateDeliveryFee = (settings: any) => {
-    const fee = settings?.deliveryFee
-    if (!fee) return
-    if (subtotal >= fee.freeAbove) {
-      setDeliveryFee(0)
-    } else if (fee.type === 'percentage') {
-      setDeliveryFee(Math.round(subtotal * (fee.amount / 100)))
-    } else {
-      setDeliveryFee(fee.amount)
     }
   }
 
@@ -381,15 +377,13 @@ export default function CheckoutPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Delivery Fee</span>
-                    <span>{deliveryFee === 0 ? (
-                      <span className="text-green-600 font-medium">Free</span>
-                    ) : (
-                      formatBDT(deliveryFee)
-                    )}</span>
+                    <span>{selectedDistrict ? formatBDT(deliveryFee) : 'Select a district'}</span>
                   </div>
-                  {subtotal < (paymentSettings?.deliveryFee?.freeAbove || 3000) && (
+                  {selectedDistrict && (
                     <p className="text-xs text-muted-foreground text-center">
-                      Add {formatBDT((paymentSettings?.deliveryFee?.freeAbove || 3000) - subtotal)} more for free delivery
+                      {selectedDistrict.trim().toLowerCase() === 'dhaka'
+                        ? 'Dhaka delivery'
+                        : 'Outside Dhaka delivery'}
                     </p>
                   )}
                 </div>

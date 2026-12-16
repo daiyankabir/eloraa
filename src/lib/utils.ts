@@ -91,6 +91,20 @@ export function calculateDeliveryFee(
   return feeAmount
 }
 
+export const DEFAULT_DELIVERY_FEES = {
+  dhakaAmount: 60,
+  outsideDhakaAmount: 120,
+}
+
+export function calculateDistrictDeliveryFee(
+  district: string,
+  fees: { dhakaAmount: number; outsideDhakaAmount: number }
+): number {
+  return district.trim().toLowerCase() === 'dhaka'
+    ? fees.dhakaAmount
+    : fees.outsideDhakaAmount
+}
+
 export function calculatePaymentAmounts(
   total: number,
   depositPercent: number

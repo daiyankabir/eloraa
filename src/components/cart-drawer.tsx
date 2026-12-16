@@ -10,11 +10,6 @@ export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getSubtotal, getItemCount } = useCart()
   const subtotal = getSubtotal()
 
-  // We need to get payment settings for delivery fee calculation
-  // For now, use default values - in production this would come from server
-  const deliveryFee = subtotal >= 3000 ? 0 : 120
-  const total = subtotal + deliveryFee
-
   if (!isOpen) return null
 
   return (
@@ -104,21 +99,12 @@ export function CartDrawer() {
         {items.length > 0 && (
           <div className="shrink-0 space-y-3 border-t border-border bg-background p-4">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Subtotal</span>
+              <span className="text-muted-foreground">Items subtotal</span>
               <span>{formatBDT(subtotal)}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Delivery Fee</span>
-              <span>{deliveryFee === 0 ? 'Free' : formatBDT(deliveryFee)}</span>
-            </div>
-            {subtotal < 3000 && (
-              <p className="text-xs text-muted-foreground text-center">
-                Add {formatBDT(3000 - subtotal)} more for free delivery
-              </p>
-            )}
-            <div className="flex justify-between text-lg font-semibold pt-2 border-t">
-              <span>Total</span>
-              <span>{formatBDT(total)}</span>
+              <span className="text-muted-foreground">Calculated at checkout</span>
             </div>
             <Link
               href="/checkout"
@@ -128,7 +114,7 @@ export function CartDrawer() {
               Proceed to Checkout
             </Link>
             <p className="text-xs text-center text-muted-foreground">
-              Delivery fee calculated at checkout based on your address
+              Delivery fee is added after you select your district at checkout.
             </p>
           </div>
         )}

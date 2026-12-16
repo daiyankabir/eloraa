@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getPaymentSettings } from '@/lib/settings'
 import { formatBDT } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Truck, Clock, Shield, Globe, MapPin, AlertCircle, CheckCircle } from 'lucide-react'
+import { Truck, MapPin, AlertCircle, CheckCircle } from 'lucide-react'
 
 export async function ShippingPage() {
   const payment = await getPaymentSettings()
@@ -92,25 +92,19 @@ export async function ShippingPage() {
             <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Delivery Fees</h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
             <Card className="border-border p-6 text-center">
               <CardHeader>
                 <CardTitle className="flex items-center justify-center gap-2">
                   <Truck className="h-5 w-5 text-primary" />
-                  Standard Delivery
+                  Dhaka
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="mb-2 text-3xl font-semibold text-primary">
-                  {payment.deliveryFee.type === 'flat'
-                    ? formatBDT(payment.deliveryFee.amount)
-                    : `${payment.deliveryFee.amount}%`}
+                  {formatBDT(payment.deliveryFee.dhakaAmount)}
                 </p>
-                <p className="text-muted-foreground text-sm mb-4">
-                  {payment.deliveryFee.type === 'flat'
-                    ? `Flat fee on all orders`
-                    : `Percentage of order subtotal`}
-                </p>
+                <p className="text-muted-foreground text-sm mb-4">Added to your order total at checkout</p>
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <p>• Delivered to your doorstep</p>
                   <p>• SMS notification before delivery</p>
@@ -119,45 +113,22 @@ export async function ShippingPage() {
               </CardContent>
             </Card>
 
-            <Card className="relative border-2 border-green-200 bg-green-50 p-6 text-center dark:border-green-900 dark:bg-green-950/40">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-green-700 px-3 py-1 text-xs text-white dark:bg-green-800">
-                Best value
-              </div>
+            <Card className="border-border p-6 text-center">
               <CardHeader>
                 <CardTitle className="flex items-center justify-center gap-2">
-                  <Shield className="h-5 w-5 text-green-700 dark:text-green-300" />
-                  Free Delivery
+                  <Truck className="h-5 w-5 text-primary" />
+                  Outside Dhaka
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="mb-2 text-3xl font-semibold text-green-700 dark:text-green-300">Free</p>
-                <p className="text-muted-foreground text-sm mb-4">
-                  On orders over {formatBDT(payment.deliveryFee.freeAbove)}
+                <p className="mb-2 text-3xl font-semibold text-primary">
+                  {formatBDT(payment.deliveryFee.outsideDhakaAmount)}
                 </p>
-                <div className="space-y-2 text-sm text-green-800 dark:text-green-200">
-                  <p>• All standard benefits</p>
-                  <p>• Priority processing</p>
-                  <p>• Free returns (if applicable)</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="p-6 text-center">
-              <CardHeader>
-                <CardTitle className="flex items-center justify-center gap-2">
-                  <Clock className="h-5 w-5 text-muted-foreground" />
-                  Express (Coming Soon)
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="mb-2 text-3xl font-semibold text-muted-foreground">TBD</p>
-                <p className="text-muted-foreground text-sm mb-4">
-                  Faster delivery option
-                </p>
+                <p className="text-muted-foreground text-sm mb-4">Added to your order total at checkout</p>
                 <div className="space-y-2 text-sm text-muted-foreground">
-                  <p>• 2-3 week delivery</p>
-                  <p>• Priority customs</p>
-                  <p>• Dedicated tracking</p>
+                  <p>• Delivered to your doorstep</p>
+                  <p>• SMS notification before delivery</p>
+                  <p>• Remote areas may take 1-2 extra days</p>
                 </div>
               </CardContent>
             </Card>

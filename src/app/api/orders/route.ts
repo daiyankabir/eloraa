@@ -2,7 +2,8 @@ import { auth } from '@/lib/auth'
 import prisma from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getPaymentSettings, calculateDeliveryFee, calculatePaymentAmounts } from '@/lib/settings'
+import { getPaymentSettings, calculatePaymentAmounts } from '@/lib/settings'
+import { calculateDistrictDeliveryFee } from '@/lib/utils'
 
 const orderItemSchema = z.object({
   productId: z.string().min(1),
@@ -80,12 +81,7 @@ export async function POST(request: Request) {
       }
     })
 
-    const deliveryFeeBDT = calculateDeliveryFee(
-      subtotalBDT,
-      paymentSettings.deliveryFee.type,
-      paymentSettings.deliveryFee.amount,
-      paymentSettings.deliveryFee.freeAbove
-    )
+    const deliveryFeeBDT = calculateDistrictDeliveryFee(validated.district, paymentSettings.deliveryFee)
 
     const totalBDT = subtotalBDT + deliveryFeeBDT
     const { amountDueNow, amountDueLater } = calculatePaymentAmounts(totalBDT, paymentOption.depositPercent)

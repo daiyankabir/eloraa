@@ -19,14 +19,14 @@ jest.mock('@/lib/settings', () => ({
   getPaymentSettings: jest.fn().mockResolvedValue({
     options: {
       FULL_PAYMENT: { enabled: true, depositPercent: 100 },
+      CASH_ON_DELIVERY: { enabled: true, depositPercent: 0 },
     },
-    deliveryFee: { type: 'flat', amount: 100, freeAbove: 3000 },
+    deliveryFee: { dhakaAmount: 60, outsideDhakaAmount: 120 },
   }),
-  calculateDeliveryFee: jest.fn(() => 100),
-  calculatePaymentAmounts: jest.fn((total: number) => ({
-    amountDueNow: total,
-    amountDueLater: 0,
-  })),
+  calculatePaymentAmounts: jest.fn((total: number, depositPercent: number) => {
+    const amountDueNow = Math.round(total * (depositPercent / 100))
+    return { amountDueNow, amountDueLater: total - amountDueNow }
+  }),
 }))
 
 import { ProductStatus } from '@prisma/client'
@@ -50,7 +50,11 @@ const product = {
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 }
 
-function createRequest(items: Array<{ productId: string; quantity: number }>) {
+function createRequest(
+  items: Array<{ productId: string; quantity: number }>,
+  district = 'Dhaka',
+  paymentOption = 'FULL_PAYMENT'
+) {
   return new Request('http://localhost/api/orders', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -58,8 +62,8 @@ function createRequest(items: Array<{ productId: string; quantity: number }>) {
       name: 'Test Customer',
       phone: '01712345678',
       address: '123 Test Road, Dhaka',
-      district: 'Dhaka',
-      paymentOption: 'FULL_PAYMENT',
+      district,
+      paymentOption,
       items,
     }),
   })
@@ -88,6 +92,20 @@ describe('order creation', () => {
     const createArgs = jest.mocked(prisma.order.create).mock.calls[0][0]
     expect(createArgs.data).not.toHaveProperty('batchId')
     expect(createArgs.include).toEqual({ items: true })
+    expect(createArgs.data.deliveryFeeBDT).toBe(60)
+    expect(createArgs.data.totalBDT).toBe(910)
+  })
+
+  it('charges the outside-Dhaka fee and supports cash on delivery', async () => {
+    const response = await POST(createRequest([{ productId: product.id, quantity: 1 }], 'Sylhet', 'CASH_ON_DELIVERY'))
+
+    expect(response.status).toBe(201)
+    const createArgs = jest.mocked(prisma.order.create).mock.calls[0][0]
+    expect(createArgs.data.deliveryFeeBDT).toBe(120)
+    expect(createArgs.data.totalBDT).toBe(970)
+    expect(createArgs.data.paymentOption).toBe('CASH_ON_DELIVERY')
+    expect(createArgs.data.amountDueNowBDT).toBe(0)
+    expect(createArgs.data.amountDueLaterBDT).toBe(970)
   })
 
   it('enforces the per-product limit after combining duplicate cart lines', async () => {

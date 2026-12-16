@@ -24,6 +24,13 @@ const paymentStatusOptions = [
   { value: 'REFUNDED', label: 'Refunded' },
 ]
 
+const paymentOptionLabels: Record<string, string> = {
+  FULL_PAYMENT: 'Full Payment',
+  HALF_PAYMENT: 'Half Payment',
+  TWENTY_PERCENT: '20% Upfront',
+  CASH_ON_DELIVERY: 'Cash on Delivery',
+}
+
 const orderStatusOptions = [
   { value: 'PLACED', label: 'Placed' },
   { value: 'CONFIRMED', label: 'Confirmed' },
@@ -88,6 +95,7 @@ async function getOrders(searchParams: {
         user: { select: { id: true, name: true, email: true } },
         _count: { select: { items: true, payments: true } },
         payments: { where: { status: 'PENDING_VERIFICATION' }, take: 1 },
+        items: { select: { nameSnapshot: true, quantity: true } },
       },
       orderBy: { createdAt: 'desc' },
       skip,
@@ -161,15 +169,20 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
       </div>
 
       <div className="rounded-lg border bg-card overflow-hidden">
-        <Table>
+        <Table className="min-w-[1400px]">
           <TableHeader>
             <TableRow>
               <TableHead>Order #</TableHead>
+              <TableHead>Date</TableHead>
               <TableHead>Customer</TableHead>
-              <TableHead className="w-40">Total</TableHead>
-              <TableHead className="w-40">Payment</TableHead>
-              <TableHead className="w-40">Status</TableHead>
-              <TableHead className="w-36">Date</TableHead>
+              <TableHead>District / Address</TableHead>
+              <TableHead>Items</TableHead>
+              <TableHead>Subtotal</TableHead>
+              <TableHead>Delivery</TableHead>
+              <TableHead>Total</TableHead>
+              <TableHead>Payment Method</TableHead>
+              <TableHead>Payment Status</TableHead>
+              <TableHead>Order Status</TableHead>
               <TableHead className="w-60 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -177,17 +190,39 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             {orders.map((order) => (
               <TableRow key={order.id}>
                 <TableCell className="font-mono font-medium">{order.orderNumber}</TableCell>
+                <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{formatDate(order.createdAt)}</TableCell>
                 <TableCell>
                   <div className="font-medium">{order.guestName || order.user?.name || 'Guest'}</div>
-                  <div className="text-xs text-muted-foreground">{order.guestPhone || order.user?.email || ''}</div>
+                  {order.guestPhone && <div className="text-xs text-muted-foreground">{order.guestPhone}</div>}
+                  {(order.guestEmail || order.user?.email) && (
+                    <div className="text-xs text-muted-foreground">{order.guestEmail || order.user?.email}</div>
+                  )}
                 </TableCell>
-                <TableCell className="font-medium">{formatBDT(order.totalBDT)}</TableCell>
+                <TableCell>
+                  <div className="font-medium">{order.district}</div>
+                  <div className="max-w-56 whitespace-normal text-xs text-muted-foreground">{order.shippingAddress}</div>
+                </TableCell>
+                <TableCell>
+                  <div className="max-w-56 space-y-1">
+                    {order.items.map((item, index) => (
+                      <div key={`${item.nameSnapshot}-${index}`} className="text-xs">
+                        {item.nameSnapshot} <span className="text-muted-foreground">× {item.quantity}</span>
+                      </div>
+                    ))}
+                  </div>
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{formatBDT(order.subtotalBDT)}</TableCell>
+                <TableCell className="whitespace-nowrap">{formatBDT(order.deliveryFeeBDT)}</TableCell>
+                <TableCell className="whitespace-nowrap font-medium">{formatBDT(order.totalBDT)}</TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {paymentOptionLabels[order.paymentOption] || order.paymentOption}
+                </TableCell>
                 <TableCell>
                   <Badge className={paymentStatusColors[order.paymentStatus]}>
                     {paymentStatusOptions.find((o) => o.value === order.paymentStatus)?.label || order.paymentStatus}
                   </Badge>
                   {order._count.payments > 0 && order.payments[0]?.status === 'PENDING_VERIFICATION' && (
-                    <span className="ml-2 text-xs text-yellow-600 font-medium">⚠ Pending</span>
+                    <div className="mt-1 text-xs font-medium text-yellow-600">Pending verification</div>
                   )}
                 </TableCell>
                 <TableCell>
@@ -195,7 +230,6 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                     {orderStatusOptions.find((option) => option.value === order.orderStatus)?.label || order.orderStatus}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-sm text-muted-foreground">{formatDate(order.createdAt)}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -223,7 +257,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             ))}
             {orders.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-12">
+                <TableCell colSpan={12} className="text-center py-12">
                   <p className="text-muted-foreground">No orders found</p>
                 </TableCell>
               </TableRow>

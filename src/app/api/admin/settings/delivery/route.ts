@@ -4,9 +4,8 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
 const deliverySchema = z.object({
-  feeType: z.enum(['flat', 'percentage']),
-  feeAmount: z.number().int().min(0),
-  freeAbove: z.number().int().min(0),
+  dhakaAmount: z.coerce.number().int().min(0),
+  outsideDhakaAmount: z.coerce.number().int().min(0),
 })
 
 export async function POST(request: Request) {
@@ -17,7 +16,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json()
+    const contentType = request.headers.get('content-type') || ''
+    const body = contentType.includes('application/json')
+      ? await request.json()
+      : Object.fromEntries(await request.formData())
     const validated = deliverySchema.parse(body)
 
     // Get current settings to merge

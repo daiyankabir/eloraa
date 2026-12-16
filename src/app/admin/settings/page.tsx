@@ -9,7 +9,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Loader2, Save, Eye, Bell, CreditCard, Phone, Mail, Globe, Shield, Truck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -232,41 +231,31 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         <TabsContent value="delivery" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Delivery Fee Rules</CardTitle>
-              <CardDescription>Configure how delivery fees are calculated</CardDescription>
+              <CardTitle>Delivery Fee by District</CardTitle>
+              <CardDescription>Set the delivery fee added after a customer selects their district</CardDescription>
             </CardHeader>
             <CardContent>
               <form action="/api/admin/settings/delivery" method="POST" className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <Select name="feeType" defaultValue={payment.deliveryFee.type}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Fee Type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="flat">Flat Fee</SelectItem>
-                      <SelectItem value="percentage">Percentage</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="grid gap-4 sm:grid-cols-2">
                   <Input
-                    name="feeAmount"
-                    label="Amount"
+                    name="dhakaAmount"
+                    label="Dhaka (BDT)"
                     type="number"
                     min="0"
                     step="1"
-                    defaultValue={payment.deliveryFee.amount.toString()}
+                    defaultValue={payment.deliveryFee.dhakaAmount.toString()}
                   />
                   <Input
-                    name="freeAbove"
-                    label="Free Above (BDT)"
+                    name="outsideDhakaAmount"
+                    label="Outside Dhaka (BDT)"
                     type="number"
                     min="0"
                     step="1"
-                    defaultValue={payment.deliveryFee.freeAbove.toString()}
+                    defaultValue={payment.deliveryFee.outsideDhakaAmount.toString()}
                   />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Example: Flat fee of {formatBDT(payment.deliveryFee.amount)} on orders below {formatBDT(payment.deliveryFee.freeAbove)}.
-                  {payment.deliveryFee.type === 'percentage' && 'Percentage is calculated on subtotal.'}
+                  Current fees: {formatBDT(payment.deliveryFee.dhakaAmount)} in Dhaka and {formatBDT(payment.deliveryFee.outsideDhakaAmount)} outside Dhaka.
                 </p>
                 <Button type="submit">
                   <Save className="w-4 h-4 mr-2" />
