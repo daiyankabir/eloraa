@@ -19,7 +19,7 @@ export function Header() {
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 supports-[backdrop-filter]:bg-background/90">
       {/* Top Bar - Announcement */}
       <div className="hidden bg-brand py-2 text-center text-sm text-brand-foreground sm:block">
-        Free delivery on orders over ৳3,000 • Products sourced from Germany
+        Products sourced from Germany
       </div>
 
       {/* Main Header */}

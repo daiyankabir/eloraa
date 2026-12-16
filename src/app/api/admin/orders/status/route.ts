@@ -20,7 +20,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json()
+    const isJsonRequest = request.headers.get('content-type')?.includes('application/json') ?? false
+    const body = isJsonRequest
+      ? await request.json()
+      : Object.fromEntries(await request.formData())
     const validated = statusSchema.parse(body)
 
     // Get current order
@@ -46,6 +49,10 @@ export async function POST(request: Request) {
         },
       }),
     ])
+
+    if (!isJsonRequest) {
+      return NextResponse.redirect(new URL(`/admin/orders/${validated.orderId}`, request.url), 303)
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {
