@@ -25,6 +25,8 @@ describe('Messenger order link', () => {
 
     const link = screen.getByRole('link', { name: 'Message for Price' })
     expect(link.getAttribute('href')).toContain('https://m.me/61597057358846')
+    expect(link.getAttribute('target')).not.toBe('_blank')
+    link.addEventListener('click', event => event.preventDefault())
     fireEvent.click(link)
 
     await waitFor(() => {

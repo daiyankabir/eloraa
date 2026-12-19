@@ -33,8 +33,6 @@ export function MessengerOrderLink({
     <>
       <a
         href={createMessengerProductLink(pageUsername, product)}
-        target="_blank"
-        rel="noopener noreferrer"
         onClick={() => void copyMessage()}
         className={className}
       >
