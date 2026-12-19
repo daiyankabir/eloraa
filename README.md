@@ -119,6 +119,16 @@ npm run dev
 | `RESEND_API_KEY` | No | Resend API key for emails (app works without it) |
 | `EMAIL_FROM` | No | Sender email (e.g., `Eloraa <noreply@eloraa.com>`) |
 | `NEXT_PUBLIC_SITE_URL` | Yes | Public site URL for sitemap, canonical URLs |
+| `STORE_MODE` | No | Default store mode when no admin setting is saved (`MESSENGER` or `ECOMMERCE`; defaults to `MESSENGER`) |
+| `MESSENGER_PAGE_USERNAME` | No | Facebook Page username used for Messenger product links |
+
+### Store operating mode
+
+The initial mode is **Messenger Only**. In the authenticated admin dashboard, open **Settings → Store** to choose **Messenger Only** or **Normal E-commerce** and configure the Facebook Page username. This setting is stored in the existing `Setting` table and takes effect on subsequent requests; no code change or redeploy is needed.
+
+Messenger mode hides prices (including prices in the public product API and product structured data), removes cart/checkout and payment entry points, and rejects new order and customer payment submissions at the API. Product catalogue data and existing orders/payments remain unchanged. Switching back to Normal E-commerce restores the existing price, cart, checkout and payment flows.
+
+`STORE_MODE` and `MESSENGER_PAGE_USERNAME` provide defaults before a store setting has been saved. Set `MESSENGER_PAGE_USERNAME` to the Page's actual username before using product message links. No database migration is required.
 
 ## Database Commands
 

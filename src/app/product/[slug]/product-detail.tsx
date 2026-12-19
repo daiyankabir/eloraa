@@ -8,28 +8,37 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { ProductWithDetails } from '@/lib/products'
 import { useCart } from '@/hooks/use-cart'
+import type { StoreMode } from '@/lib/settings'
+import { MessengerOrderLink } from '@/components/messenger-order-link'
+import { SITE_URL } from '@/lib/seo'
 
 type ProductDetailProduct = Pick<
   ProductWithDetails,
   | 'id'
   | 'name'
   | 'slug'
-  | 'priceBDT'
-  | 'compareAtPriceBDT'
   | 'brand'
   | 'description'
   | 'weightGrams'
   | 'expiryNote'
   | 'status'
 > & {
+  priceBDT?: ProductWithDetails['priceBDT']
+  compareAtPriceBDT?: ProductWithDetails['compareAtPriceBDT']
   images: Pick<ProductWithDetails['images'][number], 'id' | 'url' | 'sortOrder'>[]
   category: Pick<ProductWithDetails['category'], 'name' | 'slug'>
 }
 
 export function ProductDetail({
   product,
+  storeMode = 'ECOMMERCE',
+  messengerPageUsername = 'YOUR_PAGE_USERNAME',
+  productUrl = new URL(`/product/${product.slug}`, SITE_URL).href,
 }: {
   product: ProductDetailProduct
+  storeMode?: StoreMode
+  messengerPageUsername?: string
+  productUrl?: string
 }) {
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
@@ -38,6 +47,7 @@ export function ProductDetail({
   const maxQuantity = 100
 
   const handleAddToCart = () => {
+    if (product.priceBDT === undefined) return
     addItem({
       productId: product.id,
       name: product.name,
@@ -115,14 +125,16 @@ export function ProductDetail({
               <h1 className="font-display text-2xl lg:text-3xl font-semibold">{product.name}</h1>
             </div>
 
-            <div className="flex items-baseline gap-3 flex-wrap">
-              <span className="text-2xl lg:text-3xl font-bold text-foreground">{formatBDT(product.priceBDT)}</span>
-              {product.compareAtPriceBDT && product.compareAtPriceBDT > product.priceBDT && (
-                <span className="text-lg text-muted-foreground line-through">
-                  {formatBDT(product.compareAtPriceBDT)}
-                </span>
-              )}
-            </div>
+            {storeMode === 'ECOMMERCE' && product.priceBDT !== undefined && (
+              <div className="flex items-baseline gap-3 flex-wrap">
+                <span className="text-2xl lg:text-3xl font-bold text-foreground">{formatBDT(product.priceBDT)}</span>
+                {product.compareAtPriceBDT && product.compareAtPriceBDT > product.priceBDT && (
+                  <span className="text-lg text-muted-foreground line-through">
+                    {formatBDT(product.compareAtPriceBDT)}
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* Description */}
             {product.description && (
@@ -160,6 +172,18 @@ export function ProductDetail({
                   <p className="font-medium text-yellow-950 dark:text-yellow-100">Currently unavailable</p>
                   <p className="mt-1 text-sm text-yellow-900 dark:text-yellow-200">This product cannot be ordered right now.</p>
                 </div>
+              </div>
+            ) : storeMode === 'MESSENGER' ? (
+              <div className="pt-4 border-t">
+                <MessengerOrderLink
+                  pageUsername={messengerPageUsername}
+                  product={{
+                    id: product.id,
+                    name: product.name,
+                    url: productUrl,
+                  }}
+                  className="btn btn-primary w-full"
+                />
               </div>
             ) : (
               <div className="space-y-4 pt-4 border-t">

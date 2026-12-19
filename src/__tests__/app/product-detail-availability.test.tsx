@@ -49,4 +49,26 @@ describe('ProductDetail availability', () => {
 
     expect(screen.getByRole('button', { name: 'Added to Cart' })).not.toBeNull()
   })
+
+  it('hides prices and replaces cart controls with a product-specific Messenger link', () => {
+    const messengerProduct = product(ProductStatus.PUBLISHED)
+    Reflect.deleteProperty(messengerProduct, 'priceBDT')
+    Reflect.deleteProperty(messengerProduct, 'compareAtPriceBDT')
+
+    render(
+      <ProductDetail
+        product={messengerProduct}
+        storeMode="MESSENGER"
+        messengerPageUsername="eloraashop"
+        productUrl="https://eloraa.com/product/balea-med-wash-gel"
+      />
+    )
+
+    expect(screen.queryByText(/850|BDT/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add to Cart' })).toBeNull()
+    const messageLink = screen.getByRole('link', { name: 'Message for Price' })
+    const message = new URL(messageLink.getAttribute('href') ?? '').searchParams.get('ref')
+    expect(message).toContain('Product ID: product-1')
+    expect(message).toContain('https://eloraa.com/product/balea-med-wash-gel')
+  })
 })

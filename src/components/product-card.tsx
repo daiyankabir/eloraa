@@ -2,16 +2,31 @@ import { formatBDT } from '@/lib/utils'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Product } from '@prisma/client'
+import { SITE_URL } from '@/lib/seo'
+import type { StoreMode } from '@/lib/settings'
+import { MessengerOrderLink } from '@/components/messenger-order-link'
 
 interface ProductCardProps {
-  product: Pick<Product, 'name' | 'slug' | 'priceBDT' | 'compareAtPriceBDT' | 'status'> & {
+  product: Pick<Product, 'id' | 'name' | 'slug' | 'status'> &
+    Partial<Pick<Product, 'priceBDT' | 'compareAtPriceBDT'>> & {
     images: { url: string }[]
   }
+  storeMode?: StoreMode
+  messengerPageUsername?: string
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({
+  product,
+  storeMode = 'ECOMMERCE',
+  messengerPageUsername = 'YOUR_PAGE_USERNAME',
+}: ProductCardProps) {
   const imageUrl = product.images[0]?.url || '/placeholder-product.jpg'
-  const hasComparePrice = product.compareAtPriceBDT && product.compareAtPriceBDT > product.priceBDT
+  const hasPrice = storeMode === 'ECOMMERCE' && product.priceBDT !== undefined
+  const hasComparePrice = hasPrice &&
+    product.compareAtPriceBDT !== undefined &&
+    product.compareAtPriceBDT !== null &&
+    product.compareAtPriceBDT > product.priceBDT!
+  const productUrl = new URL(`/product/${product.slug}`, SITE_URL).href
 
   return (
     <article className="group overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md">
@@ -24,9 +39,9 @@ export function ProductCard({ product }: ProductCardProps) {
             className="object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transform-none"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
-          {hasComparePrice && (
+          {hasPrice && hasComparePrice && (
             <span className="absolute left-3 top-3 rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground">
-              Save {Math.round(((product.compareAtPriceBDT! - product.priceBDT) / product.compareAtPriceBDT!) * 100)}%
+              Save {Math.round(((product.compareAtPriceBDT! - product.priceBDT!) / product.compareAtPriceBDT!) * 100)}%
             </span>
           )}
           {product.status === 'UNAVAILABLE' && (
@@ -39,16 +54,31 @@ export function ProductCard({ product }: ProductCardProps) {
           <h3 className="font-medium text-sm line-clamp-2 mb-2 group-hover:text-primary transition-colors">
             {product.name}
           </h3>
-          <div className="flex items-baseline gap-2">
-            <span className="font-semibold text-foreground">{formatBDT(product.priceBDT)}</span>
-            {hasComparePrice && (
-              <span className="text-sm text-muted-foreground line-through">
-                {formatBDT(product.compareAtPriceBDT!)}
-              </span>
-            )}
-          </div>
+          {hasPrice && (
+            <div className="flex items-baseline gap-2">
+              <span className="font-semibold text-foreground">{formatBDT(product.priceBDT!)}</span>
+              {hasComparePrice && (
+                <span className="text-sm text-muted-foreground line-through">
+                  {formatBDT(product.compareAtPriceBDT!)}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </Link>
+      {storeMode === 'MESSENGER' && (
+        <div className="px-4 pb-4">
+          <MessengerOrderLink
+            pageUsername={messengerPageUsername}
+            product={{
+              id: product.id,
+              name: product.name,
+              url: productUrl,
+            }}
+            className="btn btn-outline btn-sm w-full"
+          />
+        </div>
+      )}
     </article>
   )
 }

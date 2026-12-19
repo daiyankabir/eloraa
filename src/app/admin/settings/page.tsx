@@ -1,5 +1,4 @@
-import prisma from '@/lib/prisma'
-import { getBrandSettings, getContactSettings, getPaymentSettings } from '@/lib/settings'
+import { getBrandSettings, getContactSettings, getPaymentSettings, getStoreSettings } from '@/lib/settings'
 import { formatBDT } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,8 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Loader2, Save, Eye, Bell, CreditCard, Phone, Mail, Globe, Shield, Truck } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Save, CreditCard, Phone, Globe, Truck, MessageSquare } from 'lucide-react'
 
 interface SettingsPageProps {
   searchParams: Promise<{ tab?: string }>
@@ -20,10 +18,11 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const params = await searchParams
   const activeTab = params.tab || 'brand'
 
-  const [brand, contact, payment] = await Promise.all([
+  const [brand, contact, payment, store] = await Promise.all([
     getBrandSettings(),
     getContactSettings(),
     getPaymentSettings(),
+    getStoreSettings(),
   ])
 
   return (
@@ -36,11 +35,12 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
       </div>
 
       <Tabs defaultValue={activeTab}>
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="brand"><Globe className="w-4 h-4 mr-2" /> Brand</TabsTrigger>
           <TabsTrigger value="contact"><Phone className="w-4 h-4 mr-2" /> Contact</TabsTrigger>
           <TabsTrigger value="payment"><CreditCard className="w-4 h-4 mr-2" /> Payment</TabsTrigger>
           <TabsTrigger value="delivery"><Truck className="w-4 h-4 mr-2" /> Delivery</TabsTrigger>
+          <TabsTrigger value="store"><MessageSquare className="w-4 h-4 mr-2" /> Store</TabsTrigger>
         </TabsList>
 
         {/* Brand Tab */}
@@ -260,6 +260,45 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 <Button type="submit">
                   <Save className="w-4 h-4 mr-2" />
                   Save Delivery Settings
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="store" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Store Operating Mode</CardTitle>
+              <CardDescription>
+                Switch between Messenger-only ordering and the complete online shopping experience.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form action="/api/admin/settings/store" method="POST" className="space-y-4">
+                <div>
+                  <Label htmlFor="mode">Store Operating Mode</Label>
+                  <select
+                    id="mode"
+                    name="mode"
+                    defaultValue={store.mode}
+                    className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="MESSENGER">Messenger Only</option>
+                    <option value="ECOMMERCE">Normal E-commerce</option>
+                  </select>
+                </div>
+                <Input
+                  name="messengerPageUsername"
+                  label="Facebook Page username"
+                  placeholder="your_page_username"
+                  defaultValue={store.messengerPageUsername}
+                  helperText="Used to open your Page's Messenger conversation (m.me/username)."
+                  required
+                />
+                <Button type="submit">
+                  <Save className="w-4 h-4 mr-2" />
+                  Save Store Settings
                 </Button>
               </form>
             </CardContent>

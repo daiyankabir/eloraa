@@ -16,6 +16,7 @@ jest.mock('@/lib/prisma', () => ({
 }))
 
 jest.mock('@/lib/settings', () => ({
+  getStoreMode: jest.fn().mockResolvedValue('ECOMMERCE'),
   getPaymentSettings: jest.fn().mockResolvedValue({
     options: {
       FULL_PAYMENT: { enabled: true, depositPercent: 100 },
@@ -32,6 +33,7 @@ jest.mock('@/lib/settings', () => ({
 import { ProductStatus } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import { POST } from '@/app/api/orders/route'
+import { getStoreMode } from '@/lib/settings'
 
 const product = {
   id: 'product-1',
@@ -100,6 +102,15 @@ describe('order creation', () => {
     expect(createArgs.data.paymentOption).toBe('CASH_ON_DELIVERY')
     expect(createArgs.data.amountDueNowBDT).toBe(0)
     expect(createArgs.data.amountDueLaterBDT).toBe(910)
+  })
+
+  it('blocks new order creation in Messenger mode', async () => {
+    jest.mocked(getStoreMode).mockResolvedValueOnce('MESSENGER')
+
+    const response = await POST(createRequest([{ productId: product.id, quantity: 1 }]))
+
+    expect(response.status).toBe(403)
+    expect(prisma.order.create).not.toHaveBeenCalled()
   })
 
   it('charges the outside-Dhaka fee for cash on delivery', async () => {

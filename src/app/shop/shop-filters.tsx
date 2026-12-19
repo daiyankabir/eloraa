@@ -11,6 +11,7 @@ interface ShopFiltersProps {
   categorySlug?: string
   search?: string
   sort: string
+  showPriceSort?: boolean
 }
 
 export function ShopFilters({
@@ -18,6 +19,7 @@ export function ShopFilters({
   categorySlug,
   search,
   sort,
+  showPriceSort = true,
 }: ShopFiltersProps) {
   const updateQuery = (key: string, value: string) => {
     const url = new URL(window.location.href)
@@ -69,8 +71,8 @@ export function ShopFilters({
           onChange={(event) => updateQuery('sort', event.target.value === 'newest' ? '' : event.target.value)}
         >
           <option value="newest">Newest</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
+          {showPriceSort && <option value="price-asc">Price: Low to High</option>}
+          {showPriceSort && <option value="price-desc">Price: High to Low</option>}
           <option value="name-asc">Name: A-Z</option>
           <option value="name-desc">Name: Z-A</option>
         </select>

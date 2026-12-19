@@ -1,8 +1,8 @@
 import prisma from '@/lib/prisma'
 import { ProductCard } from '@/components/product-card'
-import { Product } from '@prisma/client'
 import { Suspense } from 'react'
 import { ShopFilters } from './shop-filters'
+import { getStoreSettings } from '@/lib/settings'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,7 +37,8 @@ async function getProducts(
   search?: string,
   sort: string = 'newest',
   page: number = 1,
-  limit: number = 12
+  limit: number = 12,
+  includePricing = true
 ) {
   return safeQuery(async () => {
     const where: any = {
@@ -58,7 +59,7 @@ async function getProducts(
     }
 
     const orderBy: any = {}
-    switch (sort) {
+    switch (includePricing ? sort : '') {
       case 'price-asc':
         orderBy.priceBDT = 'asc'
         break
@@ -79,7 +80,14 @@ async function getProducts(
       prisma.product.findMany({
         where,
         orderBy,
-        include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          status: true,
+          ...(includePricing ? { priceBDT: true, compareAtPriceBDT: true } : {}),
+          images: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
+        },
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -98,12 +106,14 @@ async function ShopContent({ searchParams }: ShopPageProps) {
   const params = await searchParams
   const categorySlug = params.category
   const search = params.search
-  const sort = params.sort || 'newest'
+  const storeSettings = await getStoreSettings()
+  const includePricing = storeSettings.mode === 'ECOMMERCE'
+  const sort = includePricing ? (params.sort || 'newest') : 'newest'
   const page = parseInt(params.page || '1')
 
   const [categories, { products, total, totalPages }] = await Promise.all([
     getCategories(),
-    getProducts(categorySlug, search, sort, page),
+    getProducts(categorySlug, search, sort, page, 12, includePricing),
   ])
 
   return (
@@ -120,6 +130,7 @@ async function ShopContent({ searchParams }: ShopPageProps) {
           categorySlug={categorySlug}
           search={search}
           sort={sort}
+          showPriceSort={includePricing}
         />
 
         {/* Results Count */}
@@ -136,7 +147,12 @@ async function ShopContent({ searchParams }: ShopPageProps) {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product as Product & { images: { url: string }[] }} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  storeMode={storeSettings.mode}
+                  messengerPageUsername={storeSettings.messengerPageUsername}
+                />
               ))}
             </div>
 

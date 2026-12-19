@@ -1,5 +1,23 @@
 import prisma from './prisma'
 import { calculateDeliveryFee, calculatePaymentAmounts, DEFAULT_DELIVERY_FEES } from './utils'
+import { z } from 'zod'
+import type { Setting } from '@prisma/client'
+
+export const storeModeSchema = z.enum(['MESSENGER', 'ECOMMERCE'])
+export type StoreMode = z.infer<typeof storeModeSchema>
+
+export const STORE_MODE = storeModeSchema.parse(process.env.STORE_MODE ?? 'MESSENGER')
+export const MESSENGER_PAGE_USERNAME = process.env.MESSENGER_PAGE_USERNAME ?? 'YOUR_PAGE_USERNAME'
+
+export type StoreSettings = {
+  mode: StoreMode
+  messengerPageUsername: string
+}
+
+const defaultStoreSettings: StoreSettings = {
+  mode: STORE_MODE,
+  messengerPageUsername: MESSENGER_PAGE_USERNAME,
+}
 
 export type BrandSettings = {
   name: string
@@ -143,6 +161,40 @@ export async function getSEOSettings(): Promise<SEOSettings> {
     },
     defaultSEOSettings
   )
+}
+
+export async function getStoreSettings(): Promise<StoreSettings> {
+  let setting: Setting | null
+  try {
+    setting = await prisma.setting.findUnique({ where: { key: 'store' } })
+  } catch (error) {
+    const isBuildTime = process.env.NEXT_PHASE === 'phase-production-build'
+    const isDatabaseUnavailable =
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P1001'
+    if (!isBuildTime && !isDatabaseUnavailable) throw error
+    console.warn('[Settings] Store settings unavailable during build; using defaults:', error)
+    return defaultStoreSettings
+  }
+
+  if (!setting) return defaultStoreSettings
+
+  const result = z.object({
+    mode: storeModeSchema,
+    messengerPageUsername: z.string().min(1),
+  }).safeParse(setting.value)
+
+  if (!result.success) {
+    throw new Error('Stored store settings are invalid')
+  }
+
+  return result.data
+}
+
+export async function getStoreMode(): Promise<StoreMode> {
+  return (await getStoreSettings()).mode
 }
 
 export async function getAllSettings() {

@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import { getStoreMode } from '@/lib/settings'
 
 const submitSchema = z.object({
   orderNumber: z.string().min(1),
@@ -14,6 +15,13 @@ const submitSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    if (await getStoreMode() === 'MESSENGER') {
+      return NextResponse.json(
+        { error: 'Online payments are temporarily unavailable. Please contact us on Messenger.' },
+        { status: 403 }
+      )
+    }
+
     const body = await request.json()
     const validated = submitSchema.parse(body)
 

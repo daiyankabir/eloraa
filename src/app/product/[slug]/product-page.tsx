@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { getProductBySlug } from '@/lib/products'
 import { SITE_URL, serializeJsonLd } from '@/lib/seo'
 import { ProductDetail } from './product-detail'
+import { getStoreSettings } from '@/lib/settings'
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>
@@ -9,7 +10,9 @@ interface ProductPageProps {
 
 export async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params
-  const product = await getProductBySlug(slug)
+  const storeSettings = await getStoreSettings()
+  const includePricing = storeSettings.mode === 'ECOMMERCE'
+  const product = await getProductBySlug(slug, includePricing)
 
   if (!product || !['PUBLISHED', 'UNAVAILABLE'].includes(product.status)) {
     notFound()
@@ -29,16 +32,20 @@ export async function ProductPage({ params }: ProductPageProps) {
       ? { brand: { '@type': 'Brand', name: product.brand } }
       : {}),
     category: product.category.name,
-    offers: {
-      '@type': 'Offer',
-      url: new URL(`/product/${product.slug}`, SITE_URL).href,
-      priceCurrency: 'BDT',
-      price: product.priceBDT.toString(),
-      availability:
-        product.status === 'UNAVAILABLE'
-          ? 'https://schema.org/OutOfStock'
-          : 'https://schema.org/PreOrder',
-    },
+    ...(includePricing && product.priceBDT !== undefined
+      ? {
+          offers: {
+            '@type': 'Offer',
+            url: new URL(`/product/${product.slug}`, SITE_URL).href,
+            priceCurrency: 'BDT',
+            price: product.priceBDT.toString(),
+            availability:
+              product.status === 'UNAVAILABLE'
+                ? 'https://schema.org/OutOfStock'
+                : 'https://schema.org/PreOrder',
+          },
+        }
+      : {}),
   }
 
   return (
@@ -47,7 +54,12 @@ export async function ProductPage({ params }: ProductPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd) }}
       />
-      <ProductDetail product={product} />
+      <ProductDetail
+        product={product}
+        storeMode={storeSettings.mode}
+        messengerPageUsername={storeSettings.messengerPageUsername}
+        productUrl={new URL(`/product/${product.slug}`, SITE_URL).href}
+      />
     </>
   )
 }

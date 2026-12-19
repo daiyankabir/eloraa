@@ -7,8 +7,15 @@ import { CartDrawer } from '@/components/cart-drawer'
 import { ShoppingCart, Menu, X, Search } from 'lucide-react'
 import { useState } from 'react'
 import { ThemeToggle } from '@/components/theme-toggle'
+import type { StoreMode } from '@/lib/settings'
 
-export function Header() {
+export function Header({
+  storeMode = 'ECOMMERCE',
+  messengerPageUsername = 'YOUR_PAGE_USERNAME',
+}: {
+  storeMode?: StoreMode
+  messengerPageUsername?: string
+}) {
   const { getItemCount, openCart } = useCart()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -88,19 +95,20 @@ export function Header() {
 
             <ThemeToggle />
 
-            {/* Cart Button */}
-            <button
-              onClick={openCart}
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label={`Cart ${itemCount > 0 ? `with ${itemCount} items` : 'empty'}`}
-            >
-              <ShoppingCart className="w-6 h-6" />
-              {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs font-medium flex items-center justify-center">
-                  {itemCount > 99 ? '99+' : itemCount}
-                </span>
-              )}
-            </button>
+            {storeMode === 'ECOMMERCE' && (
+              <button
+                onClick={openCart}
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`Cart ${itemCount > 0 ? `with ${itemCount} items` : 'empty'}`}
+              >
+                <ShoppingCart className="w-6 h-6" />
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs font-medium flex items-center justify-center">
+                    {itemCount > 99 ? '99+' : itemCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
         </div>
 
@@ -140,7 +148,7 @@ export function Header() {
       </div>
 
     </header>
-    <CartDrawer />
+    {storeMode === 'ECOMMERCE' && <CartDrawer />}
     </>
   )
 }

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { connection } from 'next/server'
 import { Inter, Playfair_Display } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
@@ -13,6 +14,7 @@ import {
   SITE_URL,
   serializeJsonLd,
 } from '@/lib/seo'
+import { getStoreSettings } from '@/lib/settings'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -101,11 +103,14 @@ export const viewport: Viewport = {
   maximumScale: 5,
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  await connection()
+  const storeSettings = await getStoreSettings()
+
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
       <head>
@@ -118,7 +123,13 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
         <Providers>
-          <StorefrontChrome footer={<Footer />}>{children}</StorefrontChrome>
+          <StorefrontChrome
+            footer={<Footer />}
+            storeMode={storeSettings.mode}
+            messengerPageUsername={storeSettings.messengerPageUsername}
+          >
+            {children}
+          </StorefrontChrome>
         </Providers>
       </body>
     </html>

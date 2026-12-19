@@ -2,7 +2,7 @@ import { auth } from '@/lib/auth'
 import prisma from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getPaymentSettings, calculatePaymentAmounts } from '@/lib/settings'
+import { getPaymentSettings, calculatePaymentAmounts, getStoreMode } from '@/lib/settings'
 import { calculateDistrictDeliveryFee, validateBangladeshPhone } from '@/lib/utils'
 
 const orderItemSchema = z.object({
@@ -23,6 +23,13 @@ const orderSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    if (await getStoreMode() === 'MESSENGER') {
+      return NextResponse.json(
+        { error: 'Online ordering is temporarily unavailable. Please contact us on Messenger.' },
+        { status: 403 }
+      )
+    }
+
     const body = await request.json()
     const validated = orderSchema.parse(body)
 

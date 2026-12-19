@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma'
-import { getBrandSettings } from '@/lib/settings'
+import { getBrandSettings, getStoreSettings } from '@/lib/settings'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ProductCard } from '@/components/product-card'
@@ -16,14 +16,21 @@ async function safeQuery<T>(query: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-async function getFeaturedProducts() {
+async function getFeaturedProducts(includePricing: boolean) {
   return safeQuery(async () => {
     const featuredProducts = await prisma.product.findMany({
       where: {
         status: { in: ['PUBLISHED', 'UNAVAILABLE'] },
         isFeatured: true,
       },
-      include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        status: true,
+        ...(includePricing ? { priceBDT: true, compareAtPriceBDT: true } : {}),
+        images: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
+      },
       orderBy: { createdAt: 'desc' },
     })
 
@@ -31,7 +38,14 @@ async function getFeaturedProducts() {
 
     return prisma.product.findMany({
       where: { status: { in: ['PUBLISHED', 'UNAVAILABLE'] } },
-      include: { images: { orderBy: { sortOrder: 'asc' }, take: 1 } },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        status: true,
+        ...(includePricing ? { priceBDT: true, compareAtPriceBDT: true } : {}),
+        images: { orderBy: { sortOrder: 'asc' }, take: 1, select: { url: true } },
+      },
       orderBy: { createdAt: 'desc' },
       take: 8,
     })
@@ -50,11 +64,12 @@ async function getCategories() {
 }
 
 export async function HomePage() {
-  const [brand, featuredProducts, categories] = await Promise.all([
+  const [brand, storeSettings, categories] = await Promise.all([
     getBrandSettings(),
-    getFeaturedProducts(),
+    getStoreSettings(),
     getCategories(),
   ])
+  const featuredProducts = await getFeaturedProducts(storeSettings.mode === 'ECOMMERCE')
 
   return (
     <main className="flex-1">
@@ -110,7 +125,12 @@ export async function HomePage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {featuredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  storeMode={storeSettings.mode}
+                  messengerPageUsername={storeSettings.messengerPageUsername}
+                />
               ))}
             </div>
           </div>
