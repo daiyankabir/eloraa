@@ -2,12 +2,14 @@ import prisma from './prisma'
 import { calculateDeliveryFee, calculatePaymentAmounts, DEFAULT_DELIVERY_FEES } from './utils'
 import { z } from 'zod'
 import type { Setting } from '@prisma/client'
+import { DEFAULT_MESSENGER_PAGE_USERNAME } from './messenger'
 
 export const storeModeSchema = z.enum(['MESSENGER', 'ECOMMERCE'])
 export type StoreMode = z.infer<typeof storeModeSchema>
 
 export const STORE_MODE = storeModeSchema.parse(process.env.STORE_MODE ?? 'MESSENGER')
-export const MESSENGER_PAGE_USERNAME = process.env.MESSENGER_PAGE_USERNAME ?? 'YOUR_PAGE_USERNAME'
+export const MESSENGER_PAGE_USERNAME =
+  process.env.MESSENGER_PAGE_USERNAME ?? DEFAULT_MESSENGER_PAGE_USERNAME
 
 export type StoreSettings = {
   mode: StoreMode

@@ -290,10 +290,10 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 </div>
                 <Input
                   name="messengerPageUsername"
-                  label="Facebook Page username"
-                  placeholder="your_page_username"
+                  label="Facebook Page username or ID"
+                  placeholder="61597057358846"
                   defaultValue={store.messengerPageUsername}
-                  helperText="Used to open your Page's Messenger conversation (m.me/username)."
+                  helperText="Used to open your Page's Messenger conversation (m.me/username or Page ID)."
                   required
                 />
                 <Button type="submit">

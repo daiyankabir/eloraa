@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Shield, User, CreditCard, Truck, Mail, Lock, AlertCircle, CheckCircle, Globe } from 'lucide-react'
+import { CONTACT_EMAIL } from '@/lib/seo'
 
 const sections = [
   {
@@ -179,7 +180,7 @@ export async function PrivacyPage() {
           <div className="max-w-2xl mx-auto text-center">
             <h2 className="font-display text-2xl lg:text-3xl font-semibold mb-4">Questions About Your Privacy?</h2>
             <p className="text-muted-foreground mb-6">
-              Contact our Data Protection Officer at privacy@eloraa.com or use our contact form.
+              Contact our Data Protection Officer at <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a> or use our contact form.
             </p>
             <Link href="/contact" className="btn btn-primary">
               Contact Us

@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, Mail, Phone, MessageSquare, MapPin, CheckCircle, Send } from 'lucide-react'
 import { getBrandSettings, getContactSettings } from '@/lib/settings'
 import { formatBDT } from '@/lib/utils'
+import { CONTACT_EMAIL } from '@/lib/seo'
 import Link from 'next/link'
 
 const contactSchema = z.object({
@@ -102,7 +103,9 @@ export default function ContactPage() {
                 <Mail className="h-6 w-6 text-primary" />
               </div>
               <h3 className="font-semibold mb-1">Email Us</h3>
-              <p className="text-sm text-muted-foreground">support@eloraa.com</p>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-sm text-muted-foreground hover:text-foreground">
+                {CONTACT_EMAIL}
+              </a>
               <p className="text-xs text-muted-foreground">Response within 24 hours</p>
             </CardContent>
           </Card>

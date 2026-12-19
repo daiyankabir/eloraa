@@ -5,6 +5,7 @@ import type { Product } from '@prisma/client'
 import { SITE_URL } from '@/lib/seo'
 import type { StoreMode } from '@/lib/settings'
 import { MessengerOrderLink } from '@/components/messenger-order-link'
+import { DEFAULT_MESSENGER_PAGE_USERNAME } from '@/lib/messenger'
 
 interface ProductCardProps {
   product: Pick<Product, 'id' | 'name' | 'slug' | 'status'> &
@@ -18,7 +19,7 @@ interface ProductCardProps {
 export function ProductCard({
   product,
   storeMode = 'ECOMMERCE',
-  messengerPageUsername = 'YOUR_PAGE_USERNAME',
+  messengerPageUsername = DEFAULT_MESSENGER_PAGE_USERNAME,
 }: ProductCardProps) {
   const imageUrl = product.images[0]?.url || '/placeholder-product.jpg'
   const hasPrice = storeMode === 'ECOMMERCE' && product.priceBDT !== undefined

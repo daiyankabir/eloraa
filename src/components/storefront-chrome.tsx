@@ -4,12 +4,13 @@ import { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { Header } from '@/components/header'
 import type { StoreMode } from '@/lib/settings'
+import { DEFAULT_MESSENGER_PAGE_USERNAME } from '@/lib/messenger'
 
 export function StorefrontChrome({
   children,
   footer,
   storeMode = 'ECOMMERCE',
-  messengerPageUsername = 'YOUR_PAGE_USERNAME',
+  messengerPageUsername = DEFAULT_MESSENGER_PAGE_USERNAME,
 }: {
   children: ReactNode
   footer: ReactNode

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { sendEmail } from '@/lib/email'
 import { sanitizeText } from '@/lib/sanitize'
+import { CONTACT_EMAIL } from '@/lib/seo'
 
 const contactSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -38,9 +39,8 @@ export async function POST(request: Request) {
     })
 
     // Send email notification to admin (optional)
-    const adminEmail = process.env.ADMIN_SEED_EMAIL || 'admin@eloraa.com'
     await sendEmail({
-      to: adminEmail,
+      to: CONTACT_EMAIL,
       subject: `New Contact: ${safeSubject} - ${safeName}`,
       html: `
         <h2>New Contact Message</h2>

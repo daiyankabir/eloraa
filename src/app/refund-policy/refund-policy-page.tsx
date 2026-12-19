@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { AlertCircle, CheckCircle, Clock, Shield, CreditCard } from 'lucide-react'
+import { CONTACT_EMAIL } from '@/lib/seo'
 
 const policies = [
   {
@@ -137,7 +138,7 @@ export async function RefundPolicyPage() {
                   </div>
                   <h3 className="font-semibold mb-2">Step 1: Contact Us</h3>
                   <p className="text-muted-foreground text-sm">
-                    Email support@eloraa.com or WhatsApp with your order number and reason.
+                    Email <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a> or WhatsApp with your order number and reason.
                   </p>
                 </CardContent>
               </Card>

@@ -13,7 +13,7 @@ describe('Messenger order link', () => {
 
     render(
       <MessengerOrderLink
-        pageUsername="eloraashop"
+        pageUsername="61597057358846"
         product={{
           id: 'product-1',
           name: 'Balea Med Wash Gel',
@@ -24,7 +24,7 @@ describe('Messenger order link', () => {
     )
 
     const link = screen.getByRole('link', { name: 'Message for Price' })
-    expect(link.getAttribute('href')).toContain('https://m.me/eloraashop')
+    expect(link.getAttribute('href')).toContain('https://m.me/61597057358846')
     fireEvent.click(link)
 
     await waitFor(() => {

@@ -1,3 +1,5 @@
+export const DEFAULT_MESSENGER_PAGE_USERNAME = '61597057358846'
+
 export type MessengerProductInquiry = {
   id: string
   name: string

@@ -11,6 +11,7 @@ import { useCart } from '@/hooks/use-cart'
 import type { StoreMode } from '@/lib/settings'
 import { MessengerOrderLink } from '@/components/messenger-order-link'
 import { SITE_URL } from '@/lib/seo'
+import { DEFAULT_MESSENGER_PAGE_USERNAME } from '@/lib/messenger'
 
 type ProductDetailProduct = Pick<
   ProductWithDetails,
@@ -32,7 +33,7 @@ type ProductDetailProduct = Pick<
 export function ProductDetail({
   product,
   storeMode = 'ECOMMERCE',
-  messengerPageUsername = 'YOUR_PAGE_USERNAME',
+  messengerPageUsername = DEFAULT_MESSENGER_PAGE_USERNAME,
   productUrl = new URL(`/product/${product.slug}`, SITE_URL).href,
 }: {
   product: ProductDetailProduct

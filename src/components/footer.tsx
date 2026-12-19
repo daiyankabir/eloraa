@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { getBrandSettings, getContactSettings } from '@/lib/settings'
 import { getWhatsAppChatUrl } from '@/lib/utils'
 import { UsersRound, Camera, MessageCircle, Mail, Phone, MessageSquare } from 'lucide-react'
-import { FACEBOOK_URL, INSTAGRAM_URL } from '@/lib/seo'
+import { CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from '@/lib/seo'
 
 export async function Footer() {
   const [brand, contact] = await Promise.all([
@@ -79,7 +79,7 @@ export async function Footer() {
               )}
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 flex-shrink-0" />
-                <a href="mailto:hello@eloraa.com" className="hover:text-foreground transition-colors">hello@eloraa.com</a>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground transition-colors">{CONTACT_EMAIL}</a>
               </li>
             </ul>
           </div>

@@ -7,9 +7,10 @@ export const SITE_NAME = 'Eloraa'
 export const SITE_DESCRIPTION =
   'Shop authentic German skincare and beauty products in Bangladesh. Eloraa brings trusted brands to your door through pre-order.'
 export const DEFAULT_SOCIAL_IMAGE = '/images/eloraa-hero.jpg'
-export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597057358846'
-export const INSTAGRAM_URL =
-  'https://www.instagram.com/theeloraashop?hvrq=MWRhOGNxdXlhcmh0Nw=='
+export const FACEBOOK_URL = 'https://www.facebook.com/share/1Et1JxhzTL/?mibextid=wwXIfr'
+export const INSTAGRAM_URL = 'https://www.instagram.com/elora.ashop/'
+export const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'eloraashop6@gmail.com'
 
 interface PageMetadataOptions {
   title: string

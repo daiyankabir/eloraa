@@ -8,10 +8,11 @@ import { ShoppingCart, Menu, X, Search } from 'lucide-react'
 import { useState } from 'react'
 import { ThemeToggle } from '@/components/theme-toggle'
 import type { StoreMode } from '@/lib/settings'
+import { DEFAULT_MESSENGER_PAGE_USERNAME } from '@/lib/messenger'
 
 export function Header({
   storeMode = 'ECOMMERCE',
-  messengerPageUsername = 'YOUR_PAGE_USERNAME',
+  messengerPageUsername = DEFAULT_MESSENGER_PAGE_USERNAME,
 }: {
   storeMode?: StoreMode
   messengerPageUsername?: string
